@@ -165,6 +165,14 @@ input[type=range]{width:100%;accent-color:#FC8019;height:28px}
 .oagain button{background:#fff;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 10px #0000000d;font-size:12.5px}
 .oagain button>span:last-child{font-size:11px;color:#6b6680}
 body{font-family:'Plus Jakarta Sans',Figtree,system-ui,sans-serif}
+.mini td+td{padding-left:8px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 2px}.flow span{padding:6px 12px;border-radius:99px;background:var(--bg);font-size:12.5px;font-weight:800;color:var(--mut)}.flow span.on{background:#FC8019;color:#fff}
+.plist{display:grid;gap:4px;max-height:250px;overflow:auto}.plist div{display:grid;grid-template-columns:62px minmax(0,1fr) 64px 44px;gap:6px;font-size:12.5px;background:#fff;border-radius:8px;padding:6px 8px}.plist i{font-style:normal;color:#C2410C;font-weight:800}
+.rrow{display:flex;gap:10px;align-items:center;margin:8px 0}.rrow>span{width:30px;height:30px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.route{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700}.route span{background:#fff;border-radius:8px;padding:5px 8px}.route i{font-style:normal;color:#FC8019}
+.inp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.inp label{font-size:12px;color:var(--mut);font-weight:700;display:grid;gap:4px}.inp input{font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);background:#fff;min-height:44px}
+.pnl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.pnl div{background:#fff;border-radius:12px;padding:12px}.pnl span{font-size:12px;color:var(--mut);font-weight:700;display:block}.pnl b{font-size:24px;display:block}.pnl small{font-size:11.5px;color:var(--mut)}
+@media(max-width:600px){.inp,.pnl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:1180px){.work{grid-template-columns:minmax(0,1fr);justify-items:center}.side{position:static;width:min(560px,100%)}.left{order:1}.stage{order:0}.right{order:2}}
 @media(max-width:440px){.plan{gap:3px}.col{font-size:10px}.work{padding:10px 6px 30px}.phone{width:100%;height:auto;aspect-ratio:400/840;border-radius:44px;padding:8px}.scr{border-radius:36px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -267,7 +275,7 @@ const RESTS=[
   {n:'Tikka and momo combo',p:190,v:0,im:'platter',d:'Chicken tikka with 4 momos'}]}
 ];
 const pic=k=>`background:#eee url(${IMG[k]}) center/cover`;
-const RUNS=[['12:30 pm',9],['2:30 pm',6],['4:30 pm',5],['6:30 pm',18],['7:30 pm',24],['8:30 pm',11],['9:30 pm',7]];
+const RUNS=[['12:30 pm',9],['2:30 pm',6],['4:30 pm',5],['6:30 pm',18],['7:30 pm',24],['8:30 pm',11]];
 const FORECAST=[17,18,24,40,44,44,33];
 const NAMES=[['AK','#FC8019'],['SS','#FF6A3D'],['KG','#3D8BFF'],['JT','#7A5AF8'],['RM','#E09200'],['PN','#1F9D55'],['VB','#C2410C'],['DS','#2D0E5C'],['HL','#3D8BFF'],['MR','#FF8FB1'],['TA','#7A5AF8'],['NK','#FC8019'],['YB','#FF6A3D'],['IL','#E09200'],['OP','#3D8BFF'],['GU','#1F9D55'],['ZW','#7A5AF8'],['FE','#C2410C']];
 const HOSTELS=['Hostel A','Hostel B','Hostel C','Hostel D'];
@@ -289,6 +297,17 @@ function log(k,tool,args,res){
 }
 function fmt(s){let h=Math.floor(s/3600)%24,m=Math.floor(s%3600/60);const ap=h>=12?'pm':'am';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`}
 const cutoff=20*3600+30*60-45*60;
+const TRK=(n,ra,rb)=>[
+ ['Orders locked','7:45 pm',n+' carts placed with Swiggy, restaurants get one pickup time'],
+ ['Restaurants pack in sealed run bags','7:45 to 7:58 pm','prep times staggered so every bag is ready on time'],
+ ['Rider A: Police Bazar · Rider B: Laitumkhrah','7:52 to 7:58 pm','first pickups, in parallel'],
+ ['Both riders at Nongthymmai','8:03 pm','last pickup, then they leave together'],
+ ['Climbing to Umsawli','8:05 to 8:22 pm','13 km, 2 riders on one route'],
+ ['Main gate entry','8:24 pm','one run pass for both riders, no ID check per order'],
+ ['Hostel C block handover','8:30 pm','bags scanned onto shelf C, OTP alert sent']];
+const TRKT=[cutoff,19*3600+50*60,19*3600+58*60,20*3600+3*60,20*3600+15*60,20*3600+24*60,20*3600+30*60];
+const TRKS=['CONFIRMED','PREPARING · 4 restaurants','PICKED_UP · Police Bazar, Laitumkhrah','PICKED_UP · Nongthymmai','ON_THE_WAY · 6 km to go','AT_GATE · Umsawli main gate','DELIVERED · Hostel C shelf C-07'];
+
 function left(){const d=Math.max(0,cutoff-S.clock);return `${Math.floor(d/60)}:${String(d%60).padStart(2,'0')}`}
 const fee=()=>S.joined>=15?45:50;
 const cartItems=()=>{if(!S.rest)return[];const r=RESTS.find(x=>x.id==S.rest);return r.menu.map((m,i)=>({...m,q:S.cart[i]||0,i})).filter(x=>x.q)};
@@ -302,14 +321,14 @@ const SCREENS=[
 const WHY={
  why:['The problem','IIM Shillong sits 13 km from the restaurant areas, beyond the 7 km free-delivery radius. In our survey of 169 students the average order carried about ₹93 in fees, and 79% skip ordering at least sometimes because of it.'],
  login:['Real Swiggy account','Students sign in with their own Swiggy account (OAuth with phone OTP). We read their saved campus address with get_addresses.'],
- home:['Real restaurants, our run timetable','search_restaurants returns what actually delivers to Umsawli. The HillPool card on top is our layer: 7 fixed runs a day, hourly from 6:30 to 9:30 pm (last run 9:30, since most Shillong restaurants close by 10 to 11 pm), because 61% of students said they would wait an hour (only 17% would wait two).'],
+ home:['Real restaurants, our run timetable','search_restaurants returns what actually delivers to Umsawli. The HillPool card on top is our layer: 3 dinner runs at 6:30, 7:30 and 8:30 pm, about 14 orders each. Lunch and afternoon runs go only when 12 orders confirm. 61% of students said they would wait an hour, and Shillong restaurants close by 10 to 11 pm.'],
  menu:['Normal Swiggy ordering','Menu and cart are standard Swiggy MCP calls. Any restaurant in Police Bazar, Laitumkhrah or Nongthymmai can go on the run, and every student keeps their own cart and payment (unlike Group Order).'],
  checkout:['The choice that matters','The same cart, two ways to deliver. Now: about ₹93 in fees and its own rider. HillPool: a flat ₹50, settling to ₹45 if the bike fills. 86% of students preferred the pooled run or said it depends. We hold the cart and do not place the order yet.'],
  pool:['The pool counter','Live count of who has joined the 8:30 pm run. At 12 orders the run is confirmed (break-even). At 15 the bike is full and everyone gets ₹5 back. 69% said they would get friends to order.'],
  cutoff:['Cutoff at T−45 min','At 7:45 pm our layer locks the run and places each held order through place_food_order, all addressed to the hostel drop point. place_food_order is not idempotent, so we confirm with get_food_orders before any retry.'],
  track:['One rider, one trip up the hill','One rider picks up from the three hubs and makes a single 13 km climb. track_food_order is polled no faster than every 10 seconds. The rider position on the map is simulated.'],
  collect:['Hostel drop point and OTP','Bags go to a numbered shelf at the hostel, not the main gate: only 41% of students would walk to the gate. The student shows an OTP to collect. If the run filled, ₹5 goes back to Swiggy Money.'],
- ops:['Run Engine (Swiggy ops)','Swiggy-side view: forecast orders per run, merge thin runs, assign one rider per 15 bags and see the margin per order. Each run costs about ₹400 per bike plus ₹15 per order to pick up.']
+ ops:['Run Engine (Swiggy ops)','Swiggy-side view of one dinner run: pool orders from many students, hold them to cutoff, time each kitchen to its pickup, split the bags across 2 riders who leave together, enter on one gate pass and hand over at the hostel blocks. The north star is profit per run.']
 };
 
 function nav(){
@@ -355,7 +374,7 @@ function V(){
    <p class="sm" style="color:#C9B8E8;text-align:center;margin:10px 0 0">You will get an OTP from Swiggy. We never see your password.</p>`}
   </div>`;
  case 'home':{
-  const L=S.locked,rn=RUNS[L?6:S.run],jn=L?RUNS[6][1]:S.joined,fe=L?50:fee();
+  const L=S.locked,rn=RUNS[5],jn=S.joined,fe=fee();
   const tiles=[['Food','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/>'],['Dineout','<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8v3M3 20h18"/>'],['Instamart','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],['Genie','<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['99 Store','<path d="M8 12a3 3 0 1 1 3-3c0 4-2 7-5 8M17 12a3 3 0 1 1 3-3c0 4-2 7-5 8"/>']];
   return `<div class="pg" style="padding-top:0">
    <div class="shead">
@@ -374,7 +393,7 @@ function V(){
      <div class="row sp" style="position:relative;margin-top:12px;gap:8px;flex-wrap:wrap"><div style="font-size:12.5px;font-weight:700;color:#5b4636">Next run <b style="color:#1d1d1d">${rn[0]}</b> · ${jn} joined<br>closes in ${L?'1:00:00':`<span class="cd">${left()}</span>`}</div><button class="obtn" data-hpgo="1">Order on HillPool ${ic('right')}</button></div>
     </div>
     <div class="card" style="margin-top:12px;padding:12px"><div class="row sp"><div class="row" style="gap:8px">${ic('clock')}<b style="font-size:14px">Today's HillPool runs</b></div><span class="sm">close 45 min before</span></div>
-     <div class="runs">${RUNS.map((x,i)=>`<span class="rchip ${i==(L?6:S.run)?'on':''}" style="${i<(L?6:5)?'opacity:.45':''}"><b>${x[0].replace(' pm','').replace(' am','')}</b><span>${i<(L?6:5)?(i==5?'on its way':'done'):i==S.run?S.joined+' in':x[1]+' in'}</span></span>`).join('')}</div></div>
+     <div class="runs">${RUNS.map((x,i)=>`<span class="rchip ${i==S.run?'on':''}" style="${i<5?'opacity:.45':''}"><b>${x[0].replace(' pm','').replace(' am','')}</b><span>${i<3?'if 12 join':i<5?'done':L?'on its way':S.joined+' in'}</span></span>`).join('')}</div></div>
     <div class="row sp" style="margin-top:18px"><b style="font-size:19px">Order again</b><span style="color:#FC8019;font-weight:700;font-size:13px">See all →</span></div>
     <div class="oagain">${RESTS.slice(0,4).map(x=>`<button data-rest="${x.id}"><span class="thumb" style="${pic(x.img)};width:64px;height:64px;border-radius:14px"></span><b>${x.name.split(' ')[0]}</b><span>on ${rn[0].replace(' pm','')} run</span></button>`).join('')}</div>
     <div class="row sp" style="margin-top:18px" id="hplist"><b style="font-size:19px">On tonight's HillPool runs</b><span class="sm">5 of 41</span></div>
@@ -428,27 +447,33 @@ function V(){
    <div class="card" style="margin-top:10px"><div class="row sp"><b>Your order</b><span class="pill l">${ic('check',12)} placed</span></div><div class="sm" style="margin-top:4px">${r?r.name:''} · ${cnt()} items · bag HP-830-C-07</div><div class="line" style="margin-top:6px"><span>HillPool fee</span><b>₹${fee()}${n>=15?' (₹5 back after delivery)':''}</b></div></div>
    <div class="foot"><button class="big" data-go="track">Track the run ${ic('right')}</button></div></div>`;}
  case 'track':{
-  const st=[['Orders locked','7:45 pm',S.joined+' carts placed with Swiggy'],['Police Bazar pickup','7:52 pm',(S.joined-9)+' bags'],['Laitumkhrah pickup','7:58 pm','5 bags'],['Nongthymmai pickup','8:03 pm','4 bags'],['Climbing to Umsawli','8:05 to 8:27 pm','13 km, one rider'],['At Hostel C drop point','8:30 pm','Shelf C-07']];
+  const n=S.joined,ra=Math.ceil(n/2),rb=n-ra;
+  const st=TRK(n,ra,rb);
+  const done=S.trk>=st.length-1;
   return `<div class="pg">
-   <div class="row sp"><b class="d" style="font-size:20px">${RUNS[S.run][0]} run</b><span class="pill ${S.trk>=5?'l':'c'}">${S.trk>=5?'Arrived':'ETA 8:30 pm'}</span></div>
-   <div class="card" style="margin-top:12px;padding:8px;background:#EAF0E7"><svg id="map" viewBox="0 0 340 210" style="width:100%;display:block">
-    <path d="M0 210 L0 150 L60 120 L110 140 L170 95 L230 60 L290 35 L340 20 L340 210Z" fill="#D5E3D2"/>
-    <path d="M0 210 L0 175 L80 160 L150 170 L220 120 L300 90 L340 80 L340 210Z" fill="#C3D8BF"/>
-    <path id="route" d="M30 168 C55 160 70 150 92 150 C110 150 120 160 140 156 C170 150 175 125 200 115 C230 103 240 92 255 80 C270 68 285 60 300 52" fill="none" stroke="#FC8019" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
-    ${[[30,168,'Police Bazar'],[92,150,'Laitumkhrah'],[140,156,'Nongthymmai']].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="#FC8019" stroke-width="3"/><text x="${p[0]+(p[2]=='Police Bazar'?14:0)}" y="${p[1]+(p[2]=='Laitumkhrah'?-14:22)}" text-anchor="middle" font-size="11" font-weight="700" fill="#2D0E5C">${p[2]}</text>`).join('')}
-    <rect x="284" y="8" width="44" height="28" rx="6" fill="#FC8019"/><text x="306" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#FFE3CC">IIM</text><text x="278" y="40" text-anchor="end" font-size="11" font-weight="700" fill="#2D0E5C">Umsawli</text>
-    <text x="205" y="148" font-size="11" font-weight="800" fill="#FC8019">13 km climb</text>
+   <div class="row sp"><b class="d" style="font-size:20px">${RUNS[S.run][0]} run</b><span class="pill ${done?'l':'c'}">${done?'At Hostel C':'ETA Hostel C 8:30 pm'}</span></div>
+   <div class="card" style="margin-top:12px;padding:8px;background:#FFF4EA"><svg id="map" viewBox="0 0 340 230" style="width:100%;display:block">
+    <path d="M0 230 L0 170 L60 140 L110 160 L170 115 L230 80 L290 55 L340 40 L340 230Z" fill="#F6E2CF"/>
+    <path d="M0 230 L0 195 L80 180 L150 190 L220 140 L300 110 L340 100 L340 230Z" fill="#F0D3B8"/>
+    <path id="route" d="M30 188 C55 180 70 170 92 170 C110 170 120 180 140 176 C170 170 175 145 200 135 C230 123 240 112 255 100 C266 90 272 80 276 70 L296 50 L318 30" fill="none" stroke="#FC8019" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+    ${[[30,188,'Police Bazar',14,22],[92,170,'Laitumkhrah',0,-14],[140,176,'Nongthymmai',0,22]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="#FC8019" stroke-width="3"/><text x="${p[0]+p[3]}" y="${p[1]+p[4]}" text-anchor="middle" font-size="11" font-weight="700" fill="#2D0E5C">${p[2]}</text>`).join('')}
+    <rect x="268" y="62" width="16" height="16" rx="3" fill="#2D0E5C"/><text x="262" y="74" text-anchor="end" font-size="11" font-weight="800" fill="#2D0E5C">Main gate</text>
+    <rect x="306" y="16" width="26" height="22" rx="5" fill="#FC8019"/><text x="300" y="31" text-anchor="end" font-size="11" font-weight="800" fill="#2D0E5C">Hostel C</text>
+    <text x="196" y="160" font-size="11" font-weight="800" fill="#C2410C">13 km climb</text>
     <g id="rider"><circle r="13" fill="#FF6A3D"/><g transform="translate(-8 -8) scale(.68)" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round">${P.bike}</g></g>
+    <g id="rider2"><circle r="11" fill="#5B2DB0"/><g transform="translate(-7 -7) scale(.58)" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round">${P.bike}</g></g>
    </svg></div>
-   <div class="card" style="margin-top:10px"><div class="tl">${st.map((s,i)=>`<div class="${i<S.trk?'done':i==S.trk?'now':''}"><b>${s[0]}</b><span>${s[1]} · ${s[2]}</span></div>`).join('')}</div></div>
-   <div class="card" style="margin-top:10px"><div class="row">${ic('bike',22)}<div style="flex:1"><b>Rider: Bah Kyrsoi</b><div class="sm">${S.joined} bags on ${S.joined>15?2:1} bike${S.joined>15?'s':''} · insulated run bag</div></div></div></div>
-   <div class="foot">${S.trk>=5?`<button class="big lime" data-go="collect">Your bag has arrived. Collect it ${ic('right')}</button>`:`<button class="big ghost" data-act="trk">Advance the run ${ic('right')}</button>`}</div></div>`;}
+   <div class="card" style="margin-top:10px"><div class="tl">${st.map((x,i)=>`<div class="${i<S.trk?'done':i==S.trk?'now':''}"><b>${x[0]}</b><span>${x[1]} · ${x[2]}</span></div>`).join('')}</div></div>
+   <div class="card" style="margin-top:10px"><div class="row" style="gap:10px"><span style="width:12px;height:12px;border-radius:50%;background:#FF6A3D"></span><div style="flex:1"><b>Rider A: Bah Kyrsoi</b> <span class="pill">your bag</span><div class="sm">${ra} bags · Police Bazar + Nongthymmai</div></div></div>
+    <div class="row" style="gap:10px;margin-top:10px"><span style="width:12px;height:12px;border-radius:50%;background:#5B2DB0"></span><div style="flex:1"><b>Rider B: Bah Wanbok</b><div class="sm">${rb} bags · Laitumkhrah + Nongthymmai</div></div></div>
+    <div class="sm" style="margin-top:8px">Both riders leave Nongthymmai together and enter the campus on one run pass.</div></div>
+   <div class="foot">${done?`<button class="big lime" data-go="collect">Your bag is at Hostel C. Collect it ${ic('right')}</button>`:`<button class="big ghost" data-act="trk">Advance the run ${ic('right')}</button>`}</div></div>`;}
  case 'collect':
   return `<div class="pg">
    <div class="row sp"><button class="back" data-go="track" aria-label="Back">${ic('left')}</button><span class="pill l">At drop point</span></div>
    ${S.picked?`<div style="text-align:center;margin-top:8px"><div style="height:180px;border-radius:22px;${pic('spread')};position:relative"><span style="position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;border:4px solid var(--fog)">${ic('check',28)}</span></div><div style="height:14px"></div><h2 class="h" style="margin-top:16px">Enjoy your dinner</h2><p class="sm" style="font-size:14px">Collected at 8:34 pm from shelf C-07.</p></div>
     <div class="card" style="margin-top:18px"><div class="line"><span>Fee if ordered now</span><s>₹93</s></div><div class="line"><span>HillPool fee</span><b>₹50</b></div>${S.joined>=15?`<div class="line" style="color:var(--pine);font-weight:700"><span>Bike filled, back to Swiggy Money</span><span>−₹5</span></div>`:''}<div class="line" style="border-top:1px solid #E6EBE4;margin-top:6px;padding-top:8px;font-weight:800"><span>You saved</span><span style="color:var(--pine)">₹${93-fee()}</span></div></div>
-    <div class="card" style="margin-top:10px;background:#3D1A7A;color:#fff"><b>Tonight's run</b><div style="color:#E4D9F5;font-size:13px;margin-top:4px">${S.joined} students saved ₹${(93-fee())*S.joined} together. One rider made one trip instead of ${S.joined}.</div></div>
+    <div class="card" style="margin-top:10px;background:#3D1A7A;color:#fff"><b>Tonight's run</b><div style="color:#E4D9F5;font-size:13px;margin-top:4px">${S.joined} students saved ₹${(93-fee())*S.joined} together. Two riders made one trip together instead of ${S.joined} separate trips.</div></div>
     <div class="foot"><button class="big ghost" data-go="ops">See the Swiggy ops view ${ic('right')}</button></div>`
    :`<div style="text-align:center;margin-top:18px"><div class="sm" style="font-weight:700">Hostel C · ground floor shelf</div><div class="d" style="font-size:64px;font-weight:900;color:var(--pine);line-height:1.1">C-07</div><div class="sm">Show this code to the shelf scanner</div>
     <div class="otp">${'4821'.split('').map(d=>`<span>${d}</span>`).join('')}</div><div class="sm">Held until 9:00 pm. Unclaimed bags stay 30 minutes after that.</div></div>
@@ -476,29 +501,35 @@ function thinSheet(){
 function why(){const w=WHY[S.scr];$('why').innerHTML=`<h3>${w[0]}</h3><div style="color:var(--mut)">${w[1]}</div>`}
 
 /* ops desk */
+const OPS={n:14,riders:2,pay:200,pick:15,fee:50,plat:0};
+const POOL=[['Rohan','Ridge Biryani','r2','Hostel C'],['Neha','Laitum Momo','r3','Hostel A'],['Kabir','Jadoh & Co.','r1','Hostel C'],['Priya','Pinewood Pizza','r4','Hostel B'],['Arjun','Ridge Biryani','r2','Hostel D'],['Isha','Night Owl Rolls','r5','Hostel A'],['Dev','Jadoh & Co.','r1','Hostel B'],['Tara','Laitum Momo','r3','Hostel C'],['Vikram','Ridge Biryani','r2','Hostel C'],['Meghna','Pinewood Pizza','r4','Hostel D'],['Sahil','Night Owl Rolls','r5','Hostel B'],['Ananya','Laitum Momo','r3','Hostel A'],['Kunal','Ridge Biryani','r2','Hostel C'],['You','Ridge Biryani','r2','Hostel C']];
+function runCalc(o){const f=o.n>=15?o.fee-5:o.fee,rev=o.n*(f+o.plat),cost=o.riders*o.pay+o.n*o.pick;return{rev,cost,profit:rev-cost,per:Math.round((rev-cost)/o.n),be:Math.ceil(o.riders*o.pay/((o.fee+o.plat)-o.pick)),f}}
 function desk(){
- const max=50;
- const n=+($('ordN')?.value||15);
- $('desk').innerHTML=`<div class="row sp" style="flex-wrap:wrap"><div><span class="pill" style="background:var(--bg);color:var(--ink)">Swiggy ops · Run Engine</span><h2 class="d" style="font-size:30px;margin:8px 0 0;line-height:1.05">Umsawli cluster, today</h2><div style="color:var(--mut);font-size:13px">IIM Shillong · ~1,000 students on campus · forecast from order history and our survey</div></div><button class="cbtn" data-go="home">${ic('left')} Back to the student app</button></div>
- <div class="kpis"><div class="kpi"><b>~220</b><span>orders forecast today</span></div><div class="kpi"><b>7</b><span>runs a day, last one 9:30 pm</span></div><div class="kpi"><b>18</b><span>bike trips up the hill, not ~220</span></div><div class="kpi"><b style="color:var(--pine)">+₹3</b><span>margin per order, from about −₹10</span></div></div>
- <b>Forecast orders per run</b> <span style="color:var(--mut);font-size:13px">· most demand is dinner, 6:30 to 9:30 pm. No runs after that: restaurants close by 10 to 11 pm</span>
- <div class="plan">${FORECAST.map((v,i)=>`<div class="col"><span>${v}</span><i style="height:${v/max*150}px;background:${i>=3?'#FC8019':'#B9C4BC'}"></i><span style="color:var(--mut);font-weight:600">${RUNS[i][0].replace(':30','').replace(' ','')}</span></div>`).join('')}<div class="thr" style="bottom:${12/max*150+21}px"><span>12 = break-even</span></div></div>
- <div class="row" style="gap:14px;font-size:12px;color:var(--mut);font-weight:700;margin-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px"><i class="dot" style="background:#B9C4BC"></i>Day runs</span><span class="row" style="gap:5px"><i class="dot" style="background:#FC8019"></i>Evening runs, 6:30 to 9:30 pm (3 bikes each)</span></div>
+ const o=OPS,c=runCalc(o),ra=Math.ceil(o.n/2),rb=o.n-ra;
+ const prep=[['Ridge Biryani Kitchen','Police Bazar',5,'25 min','7:27 pm','7:52 pm','A'],['Jadoh & Co.','Police Bazar',2,'20 min','7:32 pm','7:52 pm','A'],['Laitum Momo House','Laitumkhrah',3,'15 min','7:43 pm','7:58 pm','B'],['Night Owl Rolls','Laitumkhrah',2,'12 min','7:46 pm','7:58 pm','B'],['Pinewood Pizza','Nongthymmai',2,'20 min','7:43 pm','8:03 pm','A+B']];
+ const blocks={};POOL.slice(0,o.n).forEach(x=>blocks[x[3]]=(blocks[x[3]]||0)+1);
+ $('desk').innerHTML=`<div class="row sp" style="flex-wrap:wrap"><div><span class="pill" style="background:var(--bg);color:var(--ink)">Swiggy ops · Run Engine</span><h2 class="d" style="font-size:30px;margin:8px 0 0;line-height:1.05">8:30 pm dinner run, Umsawli</h2><div style="color:var(--mut);font-size:13px">From many students' orders to one shared trip and a hostel handover</div></div><button class="cbtn" data-go="home">${ic('left')} Back to the student app</button></div>
+ <div class="kpis"><div class="kpi" style="background:#FC8019;color:#fff"><b>${c.profit>=0?'+':'−'}₹${Math.abs(c.profit)}</b><span style="color:#fff">profit on this run (north star)</span></div><div class="kpi"><b>${o.n}</b><span>orders pooled from ${o.n} students</span></div><div class="kpi"><b>${o.riders}</b><span>riders, ${ra} and ${rb} bags, leaving together</span></div><div class="kpi"><b>${c.be}</b><span>orders needed to break even</span></div></div>
+ <div class="flow">${['Pool','Hold','Prep','Split','Ride','Gate','Handover'].map((x,i)=>`<span class="${i<=1?'on':''}">${x}</span>`).join('')}</div>
  <div class="two">
-  <div class="box" style="background:var(--bg);border:0"><h3>What a run costs, per order</h3><label for="ordN" style="font-size:13px;color:var(--mut)">Orders in the run: <b id="nOut" style="color:var(--ink)">${n}</b></label><input type="range" id="ordN" min="6" max="30" value="${n}">
-   <div id="econ"></div></div>
-  <div class="box" style="background:var(--bg);border:0"><h3>8:30 pm run manifest</h3><table class="mini"><tr><td>Police Bazar · 7:52</td><td>6 bags</td></tr><tr><td>Laitumkhrah · 7:58</td><td>5 bags</td></tr><tr><td>Nongthymmai · 8:03</td><td>4 bags</td></tr><tr><td>Rider</td><td>1 bike, paid per run</td></tr><tr><td>Drop</td><td>Hostel C shelves</td></tr></table>
-   <h3 style="margin-top:14px">Thin runs</h3><div style="font-size:13px;color:var(--mut)">2:30 pm (6) and 4:30 pm (5) merge into a 3:30 pm run. Students are offered: move, order now, or cancel.</div></div>
+  <div class="box" style="background:var(--bg);border:0"><h3>1. Orders pooled and held until 7:45 pm</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">Each student pays and orders alone. The orders wait in the pool and are placed together at cutoff.</div>
+   <div class="plist">${POOL.slice(0,o.n).map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span><span>${x[3]}</span><i>held</i></div>`).join('')}</div></div>
+  <div class="box" style="background:var(--bg);border:0"><h3>2. Restaurant prep timed to the pickup</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">Each kitchen gets one pickup time, so it starts cooking at pickup minus prep time.</div>
+   <div class="scroll"><table class="mini"><tr style="font-weight:800"><td>Restaurant</td><td>Bags</td><td>Prep</td><td>Start</td><td>Pickup</td></tr>${prep.map(r=>`<tr><td>${r[0]}<br><span style="color:var(--mut);font-size:11.5px">${r[1]} · Rider ${r[6]}</span></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('')}</table></div></div>
  </div>
- <p style="font-size:12px;color:var(--mut);margin:14px 0 0">Modelled figures: ₹400 per bike run plus ₹15 pickup per order, 15 bags per bike, fee ₹50 or ₹45 at 15+. To be firmed up with rider interviews and receipts.</p>`;
- econ();
+ <div class="two">
+  <div class="box" style="background:var(--bg);border:0"><h3>3. Two riders, one shared route</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">One bike can't safely carry 12 to 15 bags, so the run is split across 2 riders with 6 to 8 bags each.</div>
+   ${[['A','#FF6A3D',ra,'Police Bazar 7:52 → Nongthymmai 8:03'],['B','#5B2DB0',rb,'Laitumkhrah 7:58 → Nongthymmai 8:03']].map(r=>`<div class="rrow"><span style="background:${r[1]}">${r[0]}</span><div><b>Rider ${r[0]} · ${r[2]} bags</b><div style="font-size:12.5px;color:var(--mut)">${r[3]}</div></div></div>`).join('')}
+   <div class="route">${['Nongthymmai 8:05','13 km climb','Main gate 8:24','Hostel blocks 8:30'].map(x=>`<span>${x}</span>`).join('<i>→</i>')}</div>
+   <div style="font-size:12.5px;color:var(--mut);margin-top:6px">Both riders leave together and enter on one run pass. One gate check instead of ${o.n}.</div></div>
+  <div class="box" style="background:var(--bg);border:0"><h3>4. Handover at the hostel blocks</h3><div style="font-size:12.5px;color:var(--mut);margin-bottom:6px">Bags are scanned onto a numbered shelf in each block. Students collect with an OTP.</div>
+   <table class="mini">${Object.entries(blocks).sort().map(([k,v])=>`<tr><td>${k} shelf</td><td>${v} bag${v>1?'s':''}</td></tr>`).join('')}</table></div>
+ </div>
+ <div class="box" style="background:var(--bg);border:0;margin-top:16px"><h3>Profit per run</h3><div style="font-size:12.5px;color:var(--mut)">Profit per run = fees − (riders × ₹200 + ₹15 × orders). Rider cost ₹200 a run: ₹83 trip out (₹35 for 5 km + ₹6/km × 8 km), ₹78 paid empty return (₹6 × 13 km), ~₹40 waiting and drops. ₹15 per order covers packing and the bag scan. Commission and platform fee are left out because HillPool doesn't change them. All modelled, to be checked with rider interviews.</div>
+  <div class="inp">${[['n','Orders in the run',6,30,1],['riders','Riders',1,3,1],['pay','Cost per rider per run (₹)',100,600,10],['pick','Pickup cost per order (₹)',0,30,1],['fee','HillPool fee per order (₹)',30,80,5],['plat','Platform fee counted (₹)',0,20,1]].map(f=>`<label>${f[1]}<input type="number" data-ops="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${o[f[0]]}"></label>`).join('')}</div>
+  <div class="pnl"><div><span>Revenue</span><b>₹${c.rev}</b><small>${o.n} × ₹${c.f+o.plat}${o.n>=15?' (₹5 back at 15+)':''}</small></div><div><span>Cost</span><b>₹${c.cost}</b><small>${o.riders} × ₹${o.pay} + ${o.n} × ₹${o.pick}</small></div><div style="background:${c.profit>=0?'#E7F6EC':'#FDE8E1'}"><span>Profit per run</span><b style="color:${c.profit>=0?'#1F7A45':'#C2410C'}">${c.profit>=0?'+':'−'}₹${Math.abs(c.profit)}</b><small>${c.per>=0?'+':'−'}₹${Math.abs(c.per)} per order · break-even at ${c.be} orders</small></div></div>
+ </div>`;
 }
-function econ(){
- const n=+$('ordN').value;$('nOut').textContent=n;
- const bikes=Math.ceil(n/15),cost=Math.round(bikes*400/n+15),f=n>=15?45:50,m=f-cost;
- $('econ').innerHTML=`<table class="mini"><tr><td>Bikes needed</td><td>${bikes}</td></tr><tr><td>Swiggy cost per order</td><td>₹${cost}</td></tr><tr><td>Student pays</td><td>₹${f}</td></tr><tr><td>Margin per order</td><td style="color:${m>=0?'#1F9D55':'#C2410C'}">${m>=0?'+':'−'}₹${Math.abs(m)}</td></tr><tr><td>Today, solo trip</td><td>cost ~₹120, margin about −₹10</td></tr></table>${n<12?`<div style="color:var(--coral);font-weight:800;font-size:13px;margin-top:8px">Below 12: merge or offer fallback</div>`:''}`;
-}
-
 /* render */
 let lastScr;
 function render(){
@@ -518,9 +549,10 @@ function render(){
 }
 
 function moveRider(){
- const p=$('route'),g=$('rider');if(!p||!g)return;
- const L=p.getTotalLength(),f=[0,0,.3,.5,.75,1][S.trk];
- const pt=p.getPointAtLength(L*f);g.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+ const p=$('route'),g=$('rider'),g2=$('rider2');if(!p||!g)return;
+ const L=p.getTotalLength(),f=[0,0,0,.3,.62,.86,1][S.trk]||0,f2=S.trk<=2?.18:f;
+ const pt=p.getPointAtLength(L*f),pt2=p.getPointAtLength(L*Math.max(0,f2-(S.trk>=3?.03:0)));
+ g.setAttribute('transform',`translate(${pt.x} ${pt.y})`);if(g2)g2.setAttribute('transform',`translate(${pt2.x} ${pt2.y})`);
 }
 
 function toast(t){S.toast=t;chrome();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;chrome()},2200)}
@@ -530,14 +562,14 @@ function go(s){
  if(s==S.scr)return;
  S.scr=s;
  if(s=='login'&&!S.signed){}
- if(s=='home'){ensureSigned();log('mcp','search_restaurants','{ addressId: "addr_hostelC", query: "" }','41 restaurants deliver to Umsawli (5 shown)');log('hp','hillpool.get_runs','{ campus: "umsawli", date: "today" }',S.locked?'8:30 pm locked · next open run 9:30 pm · 7 joined':`next open run 8:30 pm · ${S.joined} joined · closes 7:45 pm`)}
+ if(s=='home'){ensureSigned();log('mcp','search_restaurants','{ addressId: "addr_hostelC", query: "" }','41 restaurants deliver to Umsawli (5 shown)');log('hp','hillpool.get_runs','{ campus: "umsawli", date: "today" }',S.locked?'8:30 pm run locked and on its way · last dinner run tonight':`next open run 8:30 pm · ${S.joined} joined · closes 7:45 pm`)}
  if(s=='menu'){ensureSigned();if(!S.rest)S.rest='r2';const r=RESTS.find(x=>x.id==S.rest);log('mcp','get_restaurant_menu',`{ restaurantId: "${r.id}" }`,`${r.menu.length} items · ${r.name}`)}
  if(s=='checkout'){ensureSigned();if(!S.rest)S.rest='r2';if(!cnt()){S.cart={0:1,3:1};log('mcp','update_food_cart','{ restaurantId: "r2", items: [biryani ×1, meetha ×1] }','cart ₹310')}log('mcp','get_food_cart','{}',`${cnt()} items · ₹${sub()}`);log('mcp','fetch_food_coupons','{ restaurantId: "'+S.rest+'" }','2 coupons · none beat HillPool');log('hp','hillpool.quote','{ mode: ["now","pool"], km: 13.2 }','now ~₹93 · pool ₹50 flat')}
  if(s=='pool'&&!S.mine){autoJoin()}
  if(s=='cutoff')doCut();
  if(s=='track'){if(!S.locked)doCut();S.trk=Math.max(S.trk,0);log('mcp','track_food_order','{ orderId: "SW-48213-07" }','status: CONFIRMED · polling every 10 s')}
- if(s=='collect'){if(!S.locked)doCut();S.trk=5}
- if(s=='ops'){log('hp','runengine.forecast','{ cluster: "umsawli", date: "today" }','7 runs · ~220 orders · 2:30 + 4:30 pm merged')}
+ if(s=='collect'){if(!S.locked)doCut();S.trk=6}
+ if(s=='ops'){log('hp','runengine.forecast','{ cluster: "umsawli", date: "today" }','8:30 pm run · 14 orders · 2 riders · 5 kitchens')}
  render();
 }
 function ensureSigned(){if(!S.signed){S.signed=true;log('auth','OAuth 2.1 + PKCE','phone +91 98•••• 4210, OTP verified','access token for Swiggy MCP');log('mcp','get_addresses','{}','1 address · IIM Shillong, Umsawli, Hostel C')}}
@@ -551,7 +583,7 @@ function doCut(){
  log('mcp','get_food_orders','{ since: "19:45" }',`${S.joined} confirmed · no retries needed`);
 }
 function join(){
- if(S.locked){toast('This run is locked. New orders go to the 9:30 pm run, the last one tonight.');return}
+ if(S.locked){toast('The 8:30 pm run is locked. It was tonight\'s last dinner run.');return}
  S.joined++;
  log('hp','hillpool.pool_update',`{ run: "20:30" }`,`joined: ${S.joined} · fee ₹${fee()}`);
  if(S.joined==12)toast('12 orders. The 8:30 pm run is confirmed.');
@@ -575,11 +607,11 @@ document.addEventListener('click',e=>{
   if(a=='pay'){if(S.mode=='now'){log('mcp','place_food_order','{ mode: "now", addressId: "addr_hostelC" }','(demo stops here: real order not placed)');toast('In the demo we stay with HillPool.');S.mode='pool';render();return}autoJoin();S.scr='x';go('pool')}
   if(a=='invite'){log('hp','hillpool.invite_link','{ run: "20:30", wing: "C-2" }','hillpool.link/830-C2');try{navigator.clipboard.writeText('Join tonight\'s 8:30 pm HillPool run: hillpool.link/830-C2').catch(()=>{})}catch(_){}toast('Invite link copied. Share it with your wing.')}
   if(a=='cut')go('cutoff');
-  if(a=='trk'){S.trk=Math.min(5,S.trk+1);S.clock=[cutoff,19*3600+52*60,19*3600+58*60,20*3600+3*60,20*3600+15*60,20*3600+30*60][S.trk];log('mcp','track_food_order','{ orderId: "SW-48213-07" }',['CONFIRMED','PICKED_UP · Police Bazar','PICKED_UP · Laitumkhrah','PICKED_UP · Nongthymmai','ON_THE_WAY · 6 km to go','ARRIVED · Hostel C'][S.trk]);render()}
+  if(a=='trk'){S.trk=Math.min(6,S.trk+1);S.clock=TRKT[S.trk];log('mcp','track_food_order','{ orderId: "SW-48213-07" }',TRKS[S.trk]);if(S.trk==5)log('hp','hillpool.gate_pass','{ run: "20:30", riders: 2 }','gate entry logged 8:24 pm');if(S.trk==6)log('hp','hillpool.shelf_scan','{ block: "Hostel C", bags: '+S.joined+' }','shelved · OTP alerts sent');render()}
   if(a=='pick'){S.picked=true;S.clock=20*3600+34*60;log('hp','hillpool.verify_otp','{ shelf: "C-07", otp: "••••" }','released');if(S.joined>=15)log('hp','hillpool.refund','{ to: "Swiggy Money", amount: 5 }','credited (simulated)');render()}
  }
 });
-document.addEventListener('input',e=>{if(e.target.id=='ordN')econ()});
+document.addEventListener('change',e=>{const k=e.target.dataset?.ops;if(k){const v=+e.target.value;if(!isNaN(v)){OPS[k]=v;desk()}}});
 document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.run){e.target.click()}});
 $('cJoin').onclick=()=>{if(!['pool','home'].includes(S.scr)){S.scr='x';go('pool')}join()};
 $('cCut').onclick=()=>go('cutoff');
@@ -606,13 +638,13 @@ const STEPS=[
  ['',()=>join(),1600],
  ['At 15 the bike is full and everyone gets ₹5 back. Invite your wing to fill it faster.',()=>join(),3400],
  ['At 7:45 pm the run locks. Every held cart is placed through place_food_order to the hostel drop point.',()=>go('cutoff'),5200],
- ['One rider, three hub pickups, one 13 km climb. track_food_order every 10 seconds.',()=>go('track'),2200],
- ['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),2000],
+ ['Two riders split the pickups, leave Nongthymmai together, enter at the main gate on one pass and hand over at the hostel block.',()=>go('track'),2200],
+ ['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),2000],
  ['The bag waits on a numbered shelf at the hostel. The student shows an OTP to collect it.',()=>go('collect'),3600],
  ['',()=>document.querySelector('[data-act="pick"]')?.click(),4200],
  ['If an afternoon run has fewer than 12 orders, it merges with the next one, or the student orders now or cancels.',()=>{S.thin=true;S.scr='x';go('home');S.thin=true;chrome()},4200],
  ['',()=>{S.thin=false;chrome()},600],
- ['On Swiggy\'s side, the Run Engine forecasts every run, merges thin ones and turns a loss-making lane positive.',()=>go('ops'),6000],
+ ['On Swiggy\'s side, the Run Engine pools the orders, times the kitchens, splits the run across 2 riders and tracks profit per run.',()=>go('ops'),6000],
  ['That\'s HillPool: one ride up the hill, everyone pays less.',()=>{},3000]
 ];
 let tm=null,si=0;
