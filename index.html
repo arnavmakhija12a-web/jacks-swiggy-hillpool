@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" as="image" href="img/hills.jpg?v=3">
+<title>HillPool on Swiggy, concept demo</title>
+<meta name="claude:search" content="Clickable phone prototype of HillPool, a pooled food delivery mode for a hill campus far from the city. You sign in, pick a restaurant, join a shared evening delivery run, watch a live pool counter lower the fee, track one rider and collect your bag with an OTP. A side console shows which steps call food delivery MCP tools and which run in the app's own pooling layer, plus an operations view for planning runs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--bg:#FFF4E8;--panel:#FFFFFF;--line:#F3D9C2;
+--ink:#2B1A10;--mut:#7A5E4A;
+--pine:#FC8019;--pine2:#2D0E5C;--lime:#FFE3CC;--coral:#FF6A3D;--amber:#FFB020;--sky:#3D8BFF;--plum:#7A5AF8;--fog:#F7F6FA;--card:#FFFFFF;--pink:#FF8FB1}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.d{font-family:'Plus Jakarta Sans',Figtree,sans-serif;letter-spacing:-.01em}
+svg.i{width:var(--s,18px);height:var(--s,18px);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* workstation */
+.work{display:grid;grid-template-columns:250px auto 340px;gap:28px;justify-content:center;align-items:start;padding:24px 18px 40px}
+.side{position:sticky;top:20px}
+.brand h1{font:900 40px/1 'Plus Jakarta Sans',sans-serif;margin:0;letter-spacing:-.02em}
+.brand h1 b{color:var(--coral)}
+.brand p{color:var(--mut);font-size:13px;margin:6px 0 14px}
+.grp{font-size:12px;font-weight:800;color:var(--mut);margin:16px 0 6px}
+.nav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-weight:600;font-size:13.5px;min-height:38px}
+.nav:hover{background:var(--panel)}
+.nav.on{background:var(--pine);color:#fff}
+.nav .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;background:var(--line);color:var(--ink)}
+.nav.on .n{background:var(--lime);color:var(--pine2)}
+.ctl{display:grid;gap:8px;margin-top:6px}
+.cbtn{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;min-height:44px;text-align:left}
+.cbtn:hover{border-color:var(--pine)}
+.cbtn.hot{background:var(--coral);border-color:var(--coral);color:#fff}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;font-size:13px}
+.box h3{margin:0 0 6px;font:800 15px/1.2 'Plus Jakarta Sans',sans-serif}
+
+/* phone */
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:400px;height:min(840px,calc(100vh - 96px));min-height:640px;border-radius:54px;background:#050806;padding:10px;box-shadow:0 30px 80px #0006,inset 0 0 0 2px #2b332e;position:relative}
+.scr{width:100%;height:100%;border-radius:44px;overflow:hidden;position:relative;background:var(--fog);color:#0E1F17}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:30px;background:#000;border-radius:20px;z-index:60}
+.status{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:4px 30px 0 34px;font-weight:800;font-size:14px;z-index:55;pointer-events:none}
+.status.lt{color:#fff}
+.vp{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+.vp::-webkit-scrollbar{display:none}
+.homebar{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);width:128px;height:5px;border-radius:5px;background:#0E1F17;z-index:70;opacity:.8}
+.pg{min-height:100%;padding:56px 18px 110px;animation:up .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+.cap{min-height:48px;max-width:400px;text-align:center;font-weight:600;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;width:100%}
+
+/* phone UI kit */
+.row{display:flex;align-items:center;gap:10px}
+.sp{justify-content:space-between}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 #0000000d,0 6px 20px #0f4c3a0d}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:99px;background:#FFF0E5;color:var(--pine)}
+.pill.c{background:#FFE7DF;color:#C2410C}
+.pill.l{background:var(--lime);color:var(--pine2)}
+.pill.dk{background:var(--pine2);color:var(--lime)}
+.big{width:100%;min-height:52px;border-radius:16px;background:var(--pine);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.big.lime{background:var(--pine);color:#fff}
+.big.ghost{background:#FFF0E5;color:var(--pine)}
+.big:active{transform:scale(.98)}
+.h{font:900 27px/1.05 'Plus Jakarta Sans',sans-serif;margin:0;letter-spacing:-.02em}
+.sm{font-size:12.5px;color:#5A6B60}
+.back{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px #0001}
+.foot{position:absolute;left:0;right:0;bottom:0;padding:14px 18px 26px;background:linear-gradient(#f4f6f100,var(--fog) 30%);z-index:20}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:78px;background:#fff;border-top:1px solid #E4E9E2;display:flex;justify-content:space-around;padding:10px 0 20px;z-index:20;font-size:11px;font-weight:700;color:#7A8A80}
+.tabs div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs .on{color:var(--pine)}
+.rest{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #E6EBE4;width:100%;text-align:left}
+.thumb{width:74px;height:74px;border-radius:16px;flex:none;display:grid;place-items:center;font:900 22px 'Plus Jakarta Sans';color:#fff}
+.item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #E6EBE4}
+.veg{width:14px;height:14px;border:2px solid #1F9D55;border-radius:3px;display:inline-grid;place-items:center}
+.veg::after{content:'';width:6px;height:6px;border-radius:50%;background:#1F9D55}
+.veg.nv{border-color:#C2410C}.veg.nv::after{background:#C2410C}
+.add{min-width:78px;height:36px;border-radius:10px;border:1.5px solid var(--pine);color:var(--pine);font-weight:800;background:#fff}
+.qty{display:flex;align-items:center;justify-content:space-between;min-width:88px;height:36px;border-radius:10px;background:var(--pine);color:#fff;font-weight:800;padding:0 4px}
+.qty button{width:28px;height:28px;color:#fff;font-size:18px}
+.opt{display:block;width:100%;text-align:left;border:2px solid #E1E7DF;background:#fff;border-radius:18px;padding:14px;margin-top:10px}
+.opt.on{border-color:var(--pine);box-shadow:0 0 0 3px #FFD2AD}
+.runs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 0;padding:2px}
+.runs::-webkit-scrollbar{display:none}
+.rchip{flex:none;border:1.5px solid #D9E1D7;border-radius:12px;padding:7px 10px;background:#fff;text-align:center;min-width:70px}
+.rchip b{display:block;font-size:14px}
+.rchip span{font-size:10.5px;color:#5A6B60;font-weight:700}
+.rchip.on{background:var(--pine);border-color:var(--pine);color:#fff}.rchip.on span{color:var(--lime)}
+.rchip[disabled]{opacity:.4;cursor:not-allowed}
+.line{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.line s{color:#9AA79F}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rung{border-radius:14px;padding:10px;background:#F0F4EE;text-align:center;font-size:12px;font-weight:700;color:#5A6B60}
+.rung b{display:block;font:900 20px 'Plus Jakarta Sans';color:#0E1F17}
+.rung.hit{background:var(--pine);color:var(--lime)}.rung.hit b{color:#fff}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;border:2px solid #fff;margin-left:-8px}
+.av:first-child{margin-left:0}
+.tl{position:relative;padding-left:26px}
+.tl div{position:relative;padding:0 0 14px}
+.tl div::before{content:'';position:absolute;left:-21px;top:4px;width:12px;height:12px;border-radius:50%;background:#D3DCD1;border:2px solid #fff;box-shadow:0 0 0 2px #D3DCD1}
+.tl div::after{content:'';position:absolute;left:-16px;top:18px;bottom:-2px;width:2px;background:#D3DCD1}
+.tl div:last-child::after{display:none}
+.tl div.done::before{background:var(--pine);box-shadow:0 0 0 2px var(--pine)}
+.tl div.now::before{background:var(--lime);box-shadow:0 0 0 2px var(--pine),0 0 0 7px #FFD2AD66}
+.tl b{font-size:14px}.tl span{display:block;font-size:12px;color:#5A6B60}
+.otp{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.otp span{width:52px;height:64px;border-radius:14px;background:#fff;display:grid;place-items:center;font:900 32px 'Plus Jakarta Sans';color:var(--pine);box-shadow:inset 0 0 0 2px #DCE4DA}
+.toast{position:absolute;left:16px;right:16px;top:58px;background:var(--pine2);color:#fff;border-radius:16px;padding:12px 14px;font-weight:700;font-size:13.5px;z-index:80;display:flex;gap:10px;align-items:center;animation:up .3s}
+.modal{position:absolute;inset:0;background:#0a1f1899;z-index:90;display:flex;align-items:flex-end}
+.sheet{background:var(--fog);border-radius:28px 28px 0 0;padding:20px 18px 30px;width:100%;animation:up .3s}
+.bar{height:12px;border-radius:9px;background:#E3E9E1;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px}
+.hero{background:linear-gradient(160deg,#4A1F8C,#2D0E5C);color:#fff;margin:-56px -18px 0;padding:62px 18px 22px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+
+/* console */
+.con{display:flex;flex-direction:column;gap:12px}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;font-weight:700;color:var(--mut)}
+.leg span{display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:3px}
+.log{max-height:520px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+.ev{border-radius:12px;padding:10px 12px;font-size:12.5px;border:1px solid var(--line);background:var(--panel);animation:up .3s}
+.ev .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:13px}
+.ev .t small{font-weight:600;color:var(--mut);font-size:11.5px}
+.ev code{display:block;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--mut);margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ev.mcp{border-left:4px solid var(--sky)}
+.ev.hp{border-left:4px solid var(--coral)}
+.ev.auth{border-left:4px solid var(--plum)}
+
+/* ops desk */
+.desk{width:min(820px,100%);background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:22px;display:none}
+.ops .desk{display:block}.ops .phone{display:none}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--bg);border-radius:14px;padding:12px}
+.kpi b{display:block;font:900 26px/1.1 'Plus Jakarta Sans'}
+.kpi span{font-size:12px;color:var(--mut);font-weight:600}
+.plan{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:200px;position:relative;margin-top:10px;padding-top:10px}
+.col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11.5px;font-weight:700;line-height:17px;white-space:nowrap}
+.col i{width:100%;border-radius:8px 8px 3px 3px;display:block}
+.thr{position:absolute;left:0;right:0;border-top:2px dashed var(--coral);font-size:11px;color:var(--coral);font-weight:800}
+.thr span{position:absolute;right:0;top:-18px;background:var(--panel);padding:0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:18px}
+input[type=range]{width:100%;accent-color:#FC8019;height:28px}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini td{padding:6px 0;border-bottom:1px solid var(--line)}
+.mini td:last-child{text-align:right;font-weight:800}
+
+
+.shead{background:linear-gradient(170deg,#4A1F8C,#2D0E5C 85%);color:#fff;margin:0 -18px;padding:54px 18px 34px}
+.slogo{width:34px;height:34px;border-radius:50% 50% 50% 8px;background:#FC8019;display:grid;place-items:center;transform:rotate(-8deg)}
+.ssearch{display:flex;align-items:center;gap:10px;background:#fff;color:#1d1d1d;border-radius:16px;padding:13px 14px;margin-top:14px;font-size:14.5px}
+.stiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px;font-size:11.5px;font-weight:700;text-align:center}
+.stiles span{display:grid;place-items:center;height:50px;border-radius:14px;background:#ffffff1f;margin-bottom:6px}
+.sbody{background:var(--fog);margin:-20px -18px 0;border-radius:24px 24px 0 0;padding:14px 18px 0;position:relative}
+.hpban{position:relative;overflow:hidden;border-radius:20px;background:#FFF3E8;padding:16px;box-shadow:0 6px 20px #fc80191f}
+.hpw{font:italic 800 38px/1 'Plus Jakarta Sans',sans-serif;color:#7A3410;letter-spacing:-.03em;margin:8px 0 6px}
+.obtn{background:#FC8019;color:#fff;font-weight:800;border-radius:99px;padding:10px 14px;display:flex;align-items:center;gap:4px;font-size:14px;min-height:44px}
+.pill{white-space:nowrap}.rest .row{flex-wrap:wrap}
+.mimg{width:118px;height:108px;border-radius:16px;flex:none;position:relative;display:flex;align-items:flex-end;justify-content:center}.mimg .add,.mimg .qty{margin-bottom:-14px;box-shadow:0 4px 12px #0002}.item{padding-bottom:22px!important}
+.oagain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.oagain button{background:#fff;border-radius:16px;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 2px 10px #0000000d;font-size:12.5px}
+.oagain button>span:last-child{font-size:11px;color:#6b6680}
+body{font-family:'Plus Jakarta Sans',Figtree,system-ui,sans-serif}
+@media(max-width:1180px){.work{grid-template-columns:minmax(0,1fr);justify-items:center}.side{position:static;width:min(560px,100%)}.left{order:1}.stage{order:0}.right{order:2}}
+@media(max-width:440px){.plan{gap:3px}.col{font-size:10px}.work{padding:10px 6px 30px}.phone{width:100%;height:auto;aspect-ratio:400/840;border-radius:44px;padding:8px}.scr{border-radius:36px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="work" id="work">
+  <aside class="side left">
+    <div class="brand">
+      <h1 class="d">Hill<b>Pool</b></h1>
+      <p>One ride up the hill. Everyone pays less. A pooled delivery mode for IIM Shillong's Umsawli campus, built on Swiggy MCP.<br><b style="color:var(--ink)">Concept demo for Food for Thought 2.0. Not an official Swiggy app.</b></p>
+    </div>
+    <button class="cbtn hot" id="play"><svg class="i" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg><span>Play the full walkthrough</span></button>
+    <div class="grp">Student journey</div>
+    <div id="nav1"></div>
+    <div class="grp">Swiggy side</div>
+    <div id="nav2"></div>
+    <div class="grp">Demo controls</div>
+    <div class="ctl">
+      <button class="cbtn" id="cJoin"><svg class="i" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>Another student joins the run</button>
+      <button class="cbtn" id="cCut"><svg class="i" viewBox="0 0 24 24"><path d="M13 19l9-7-9-7v14zM2 19l9-7-9-7v14z"/></svg>Skip to the 7:45 pm cutoff</button>
+      <button class="cbtn" id="cThin"><svg class="i" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Show a thin run (under 12)</button>
+      <button class="cbtn" id="cReset"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset demo</button>
+    </div>
+  </aside>
+
+  <div class="stage" id="stage">
+    <div class="phone"><div class="scr" id="scr">
+      <div class="island"></div>
+      <div class="status" id="status"><span id="clock">7:14</span><span>5G ▮</span></div>
+      <div class="vp" id="vp"></div>
+      <div id="chrome"></div><div id="ov"></div>
+      <div class="homebar"></div>
+    </div></div>
+    <div class="desk" id="desk"></div>
+    <div class="cap" id="cap">Pick a screen on the left, or press play for the full walkthrough.</div>
+  </div>
+
+  <aside class="side right con">
+    <div class="box">
+      <h3>Swiggy MCP console</h3>
+      <div class="leg"><span><i class="dot" style="background:var(--sky)"></i>Swiggy MCP tool</span><span><i class="dot" style="background:var(--coral)"></i>HillPool layer (our code)</span><span><i class="dot" style="background:var(--plum)"></i>Sign-in</span></div>
+      <p style="margin:8px 0 0;color:var(--mut);font-size:12px">Tool names and arguments follow Swiggy's Food MCP server. Responses here are sample data. Swiggy MCP has no scheduling or pooling tools, so runs, the pool counter and drop points live in our layer.</p>
+    </div>
+    <div class="box" id="why"></div>
+    <div class="log" id="log"></div>
+  </aside>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P={
+ home:'<path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ bag:'<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ pin:'<path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ left:'<path d="M15 18l-6-6 6-6"/>',
+ right:'<path d="M9 18l6-6-6-6"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+ check:'<path d="M20 6L9 17l-5-5"/>',
+ bike:'<circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6h2l3 11.5M5.5 17.5L9 9h6l-3 8.5"/>',
+ lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ mtn:'<path d="M3 20l6-10 4 6 3-4 5 8z"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ wallet:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/>',
+ x:'<path d="M18 6L6 18M6 6l12 12"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+ mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10a7 7 0 0 1-14 0M12 17v5"/>',
+ dine:'<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8v3M3 20h18"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
+};
+const ic=(n,s)=>`<svg class="i" style="--s:${s||18}px" viewBox="0 0 24 24">${P[n]}</svg>`;
+
+/* sample data */
+const IMG={"rice": "img/rice.jpg?v=3", "curry": "img/curry.jpg?v=3", "pumaloi": "img/pumaloi.jpg?v=3", "tikka": "img/tikka.jpg?v=3", "biryani": "img/biryani.jpg?v=3", "biryani2": "img/biryani2.jpg?v=3", "biryani3": "img/biryani3.jpg?v=3", "samosa": "img/samosa.jpg?v=3", "momo": "img/momo.jpg?v=3", "momo2": "img/momo2.jpg?v=3", "thukpa": "img/thukpa.jpg?v=3", "pizza": "img/pizza.jpg?v=3", "pizza2": "img/pizza2.jpg?v=3", "roll": "img/roll.jpg?v=3", "platter": "img/platter.jpg?v=3", "hills": "img/hills.jpg?v=3", "rider": "img/rider.jpg?v=3", "campus": "img/campus.jpg?v=3", "spread": "img/spread.jpg?v=3", "rider2": "img/rider2.jpg?v=3"};
+const RESTS=[
+ {id:'r1',name:'Jadoh & Co.',cui:'Khasi, rice bowls',hub:'Police Bazar',rate:4.4,cost:220,img:'rice',menu:[
+  {n:'Jadoh with doh khlieh',p:190,v:0,im:'rice',d:'Red rice cooked with pork, pork salad on the side'},
+  {n:'Tungrymbai with rice',p:210,v:1,im:'curry',d:'Fermented soybean curry, rice, pickled chilli'},
+  {n:'Pumaloi with chicken curry',p:230,v:0,im:'pumaloi',d:'Steamed rice cake with a light chicken curry'},
+  {n:'Smoked chicken platter',p:260,v:0,im:'tikka',d:'Charred chicken, rotis and chutney'}]},
+ {id:'r2',name:'Ridge Biryani Kitchen',cui:'Biryani, Mughlai',hub:'Police Bazar',rate:4.3,cost:250,img:'biryani3',menu:[
+  {n:'Chicken dum biryani',p:220,v:0,im:'biryani',d:'Serves 1. Raita and salan on the side'},
+  {n:'Paneer tikka biryani',p:200,v:1,im:'biryani2',d:'Serves 1. Smoky paneer, saffron rice'},
+  {n:'Mutton biryani',p:290,v:0,im:'biryani3',d:'Serves 1. Slow-cooked, bone-in'},
+  {n:'Veg samosa (2)',p:90,v:1,im:'samosa',d:'With green chutney, travels well'}]},
+ {id:'r3',name:'Laitum Momo House',cui:'Momos, thukpa',hub:'Laitumkhrah',rate:4.5,cost:180,img:'momo',menu:[
+  {n:'Pork steamed momos (8)',p:140,v:0,im:'momo',d:'With sesame tomato achar'},
+  {n:'Veg steamed momos (8)',p:120,v:1,im:'momo2',d:'Cabbage, carrot and spring onion'},
+  {n:'Chicken thukpa',p:170,v:0,im:'thukpa',d:'Packed soup-separate so it stays hot'}]},
+ {id:'r4',name:'Pinewood Pizza',cui:'Pizza, Italian',hub:'Nongthymmai',rate:4.1,cost:300,img:'pizza2',menu:[
+  {n:'Smoked chicken pizza (8")',p:280,v:0,im:'pizza',d:'Wood-fired base, mozzarella'},
+  {n:'Margherita (8")',p:220,v:1,im:'pizza2',d:'Basil, tomato, mozzarella'}]},
+ {id:'r5',name:'Night Owl Rolls',cui:'Rolls, snacks',hub:'Laitumkhrah',rate:4.2,cost:150,img:'roll',menu:[
+  {n:'Chicken kathi roll',p:130,v:0,im:'roll',d:'Double egg, onion, green chutney'},
+  {n:'Tikka and momo combo',p:190,v:0,im:'platter',d:'Chicken tikka with 4 momos'}]}
+];
+const pic=k=>`background:#eee url(${IMG[k]}) center/cover`;
+const RUNS=[['12:30 pm',9],['2:30 pm',6],['4:30 pm',5],['6:30 pm',18],['7:30 pm',24],['8:30 pm',11],['9:30 pm',7]];
+const FORECAST=[17,18,24,40,44,44,33];
+const NAMES=[['AK','#FC8019'],['SS','#FF6A3D'],['KG','#3D8BFF'],['JT','#7A5AF8'],['RM','#E09200'],['PN','#1F9D55'],['VB','#C2410C'],['DS','#2D0E5C'],['HL','#3D8BFF'],['MR','#FF8FB1'],['TA','#7A5AF8'],['NK','#FC8019'],['YB','#FF6A3D'],['IL','#E09200'],['OP','#3D8BFF'],['GU','#1F9D55'],['ZW','#7A5AF8'],['FE','#C2410C']];
+const HOSTELS=['Hostel A','Hostel B','Hostel C','Hostel D'];
+
+let S;
+function reset(){
+ S={scr:'why',signed:false,rest:null,cart:{},mode:'pool',run:5,joined:11,mine:false,clock:19*3600+14*60,locked:false,trk:0,picked:false,thin:false,toast:null};
+ $('log').innerHTML='';
+}
+
+/* console log */
+function log(k,tool,args,res){
+ const t=fmt(S.clock);
+ const lab={mcp:'Swiggy MCP',hp:'HillPool layer',auth:'Sign-in'}[k];
+ const el=document.createElement('div');
+ el.className='ev '+k;
+ el.innerHTML=`<div class="t"><span>${tool}</span><small>${lab} · ${t}</small></div>${args?`<code>→ ${args}</code>`:''}${res?`<code>← ${res}</code>`:''}`;
+ $('log').prepend(el);
+}
+function fmt(s){let h=Math.floor(s/3600)%24,m=Math.floor(s%3600/60);const ap=h>=12?'pm':'am';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`}
+const cutoff=20*3600+30*60-45*60;
+function left(){const d=Math.max(0,cutoff-S.clock);return `${Math.floor(d/60)}:${String(d%60).padStart(2,'0')}`}
+const fee=()=>S.joined>=15?45:50;
+const cartItems=()=>{if(!S.rest)return[];const r=RESTS.find(x=>x.id==S.rest);return r.menu.map((m,i)=>({...m,q:S.cart[i]||0,i})).filter(x=>x.q)};
+const sub=()=>cartItems().reduce((a,b)=>a+b.p*b.q,0);
+const cnt=()=>cartItems().reduce((a,b)=>a+b.q,0);
+
+/* screens */
+const SCREENS=[
+ ['why','The problem'],['login','Sign in with Swiggy'],['home','Home: next run'],['menu','Restaurant menu'],['checkout','Checkout: Now vs HillPool'],['pool','Pool counter'],['cutoff','Cutoff: orders placed'],['track','Track the run'],['collect','Collect with OTP']
+];
+const WHY={
+ why:['The problem','IIM Shillong sits 13 km from the restaurant areas, beyond the 7 km free-delivery radius. In our survey of 169 students the average order carried about ₹93 in fees, and 79% skip ordering at least sometimes because of it.'],
+ login:['Real Swiggy account','Students sign in with their own Swiggy account (OAuth with phone OTP). We read their saved campus address with get_addresses.'],
+ home:['Real restaurants, our run timetable','search_restaurants returns what actually delivers to Umsawli. The HillPool card on top is our layer: 7 fixed runs a day, hourly from 6:30 to 9:30 pm (last run 9:30, since most Shillong restaurants close by 10 to 11 pm), because 61% of students said they would wait an hour (only 17% would wait two).'],
+ menu:['Normal Swiggy ordering','Menu and cart are standard Swiggy MCP calls. Any restaurant in Police Bazar, Laitumkhrah or Nongthymmai can go on the run, and every student keeps their own cart and payment (unlike Group Order).'],
+ checkout:['The choice that matters','The same cart, two ways to deliver. Now: about ₹93 in fees and its own rider. HillPool: a flat ₹50, settling to ₹45 if the bike fills. 86% of students preferred the pooled run or said it depends. We hold the cart and do not place the order yet.'],
+ pool:['The pool counter','Live count of who has joined the 8:30 pm run. At 12 orders the run is confirmed (break-even). At 15 the bike is full and everyone gets ₹5 back. 69% said they would get friends to order.'],
+ cutoff:['Cutoff at T−45 min','At 7:45 pm our layer locks the run and places each held order through place_food_order, all addressed to the hostel drop point. place_food_order is not idempotent, so we confirm with get_food_orders before any retry.'],
+ track:['One rider, one trip up the hill','One rider picks up from the three hubs and makes a single 13 km climb. track_food_order is polled no faster than every 10 seconds. The rider position on the map is simulated.'],
+ collect:['Hostel drop point and OTP','Bags go to a numbered shelf at the hostel, not the main gate: only 41% of students would walk to the gate. The student shows an OTP to collect. If the run filled, ₹5 goes back to Swiggy Money.'],
+ ops:['Run Engine (Swiggy ops)','Swiggy-side view: forecast orders per run, merge thin runs, assign one rider per 15 bags and see the margin per order. Each run costs about ₹400 per bike plus ₹15 per order to pick up.']
+};
+
+function nav(){
+ $('nav1').innerHTML=SCREENS.map(([k,l],i)=>`<button class="nav ${S.scr==k?'on':''}" data-go="${k}"><span class="n">${i+1}</span>${l}</button>`).join('');
+ $('nav2').innerHTML=`<button class="nav ${S.scr=='ops'?'on':''}" data-go="ops"><span class="n">${ic('mtn',12)}</span>Run Engine: ops planner</button>`;
+}
+
+function V(){
+ const r=S.rest&&RESTS.find(x=>x.id==S.rest);
+ switch(S.scr){
+ case 'why':{
+  const bars=[['Skip ordering at least sometimes because of fees',79,'#5B2DB0'],['Prefer a pooled run (or it depends)',86,'#FC8019'],['Would wait 1 hour or more',61,'#3D8BFF'],['Accept a ₹50 pooled fee',54,'#14B8A6'],['Would wait 2 hours',17,'#B9C4BC']];
+  return `<div class="pg"><div class="hero" style="background:linear-gradient(180deg,#2d0e5c00 0%,#2d0e5c00 38%,#2d0e5cc8 62%,#2d0e5cf5 85%),url(${IMG.hills}) center 85%/cover;padding-top:190px">
+   <span class="pill l">IIM Shillong · Umsawli</span>
+   <h2 class="h" style="color:#fff;margin-top:12px;font-size:30px">Our campus is 13 km up the hill. Every order rides up alone.</h2>
+   <p style="margin:8px 0 0;color:#E4D9F5;font-size:14px;position:relative">So students pay distance fees on almost every order, and many just don't order.</p></div>
+   <div class="card" style="margin-top:16px;padding:0;overflow:hidden;display:flex"><div style="width:42%;flex:none;${pic('rider2')}"></div><div style="padding:12px 14px"><b style="font-size:15px">Today: 1 order, 1 rider, 13 km</b><div class="sm" style="margin-top:4px">Each order climbs the hill on its own bike, and the rider rides back empty. That trip is what the fees pay for.</div></div></div>
+   <div class="card" style="margin-top:12px">
+    <div class="sm" style="font-weight:700">Fees on one ₹220 biryani</div>
+    <div style="margin-top:10px;font-weight:800;font-size:13px">Ordering now</div>
+    <div class="bar" style="height:26px;margin-top:4px;display:flex"><i style="width:70%;background:#D8D3E3;border-radius:0"></i><i style="width:30%;background:#5B2DB0;border-radius:0"></i></div>
+    <div class="row sp sm"><span>Food ₹220</span><b style="color:#C2410C">Fees ~₹93</b></div>
+    <div style="margin-top:10px;font-weight:800;font-size:13px">With HillPool</div>
+    <div class="bar" style="height:26px;margin-top:4px;display:flex"><i style="width:81.5%;background:#D8D3E3;border-radius:0"></i><i style="width:18.5%;background:#FC8019;border-radius:0"></i></div>
+    <div class="row sp sm"><span>Food ₹220</span><b style="color:#FC8019">Fee ₹50, or ₹45 when full</b></div>
+   </div>
+   <div class="card" style="margin-top:12px">
+    <div class="sm" style="font-weight:700;margin-bottom:8px">What 169 IIM Shillong students told us (8 to 12 Dec)</div>
+    ${bars.map(([l,v,c])=>`<div style="margin:9px 0"><div class="row sp" style="font-size:13px;font-weight:600"><span>${l}</span><b>${v}%</b></div><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`).join('')}
+   </div>
+   <div class="foot"><button class="big" data-go="login">See how HillPool works ${ic('right')}</button></div></div>`;}
+ case 'login':
+  return `<div class="pg" style="background:linear-gradient(180deg,#2d0e5c00 0%,#2d0e5c66 40%,#2d0e5cf2 70%),url(${IMG.rider}) center/cover;color:#fff;margin:0;min-height:100%;display:flex;flex-direction:column">
+   <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <svg viewBox="0 0 120 80" style="width:120px">${'<path d="M5 75 L40 20 L60 50 L80 25 L115 75Z" fill="#FFE3CC"/><circle cx="92" cy="18" r="8" fill="#FF6A3D"/>'}</svg>
+    <h2 class="h" style="color:#fff;font-size:40px;margin-top:16px">HillPool</h2>
+    <p style="color:#E4D9F5;margin:6px 0 0;font-size:16px">Shared delivery runs for campuses beyond the city. Inside the Swiggy app.</p>
+   </div>
+   ${S.signed?`<div class="card" style="color:#0E1F17"><div class="row">${ic('check',20)}<div><b>Signed in as +91 98•••• 4210</b><div class="sm">Address found: IIM Shillong, Umsawli, Hostel C</div></div></div></div><button class="big lime" style="margin-top:12px" data-go="home">Continue ${ic('right')}</button>`
+   :`<div style="font-size:13px;color:#E4D9F5;margin-bottom:8px">Phone number</div>
+   <div style="background:#ffffff1a;border-radius:14px;padding:14px;font-weight:700;font-size:16px;margin-bottom:12px">+91 98765 54210</div>
+   <button class="big lime" data-act="signin">Continue with Swiggy</button>
+   <p class="sm" style="color:#C9B8E8;text-align:center;margin:10px 0 0">You will get an OTP from Swiggy. We never see your password.</p>`}
+  </div>`;
+ case 'home':{
+  const L=S.locked,rn=RUNS[L?6:S.run],jn=L?RUNS[6][1]:S.joined,fe=L?50:fee();
+  const tiles=[['Food','<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2-3 5s1 4 3 4v9"/>'],['Dineout','<path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 8v3M3 20h18"/>'],['Instamart','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],['Genie','<path d="M6 7h12l1 14H5z"/><path d="M9 7a3 3 0 0 1 6 0"/>'],['99 Store','<path d="M8 12a3 3 0 1 1 3-3c0 4-2 7-5 8M17 12a3 3 0 1 1 3-3c0 4-2 7-5 8"/>']];
+  return `<div class="pg" style="padding-top:0">
+   <div class="shead">
+    <div class="row sp"><div class="row" style="gap:8px"><span class="slogo"><svg viewBox="0 0 24 24" style="width:20px;height:20px" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M15 7c-2-2-7-1-7 2s8 2 8 6-5 4-7 2"/></svg></span><b style="font-size:24px;letter-spacing:-.02em">Swiggy</b></div>
+     <div class="row" style="gap:12px"><span style="position:relative">${ic('bell',24)}<i style="position:absolute;top:0;right:0;width:8px;height:8px;border-radius:50%;background:#FC8019"></i></span><span class="back" style="background:#ffffff26;color:#fff;box-shadow:none">${ic('user')}</span></div></div>
+    <div class="row" style="margin-top:12px;gap:8px">${ic('pin',22)}<div><div style="font-size:12.5px;opacity:.85">Deliver to</div><b style="font-size:17px">IIM Shillong, Hostel C ⌄</b></div></div>
+    <div class="ssearch">${ic('search',20)}<span style="flex:1;color:#7B7690">Search for restaurants, dishes...</span><span style="color:#FC8019">${ic('mic',20)}</span></div>
+    <div class="stiles">${tiles.map(t=>`<div><span><svg class="i" style="--s:24px" viewBox="0 0 24 24">${t[1]}</svg></span>${t[0]}</div>`).join('')}</div>
+   </div>
+   <div class="sbody">
+    <div class="hpban">
+     <div style="position:absolute;right:0;top:0;bottom:0;width:50%;${pic('campus')};-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)"></div>
+     <div style="position:relative;max-width:62%"><span class="pill" style="background:#FC8019;color:#fff">New for your campus</span>
+      <div class="hpw">HillPool</div>
+      <div style="font-weight:700;font-size:15px;line-height:1.25">Pooled delivery up the hill. ₹${fe} flat, not ~₹93.</div></div>
+     <div class="row sp" style="position:relative;margin-top:12px;gap:8px;flex-wrap:wrap"><div style="font-size:12.5px;font-weight:700;color:#5b4636">Next run <b style="color:#1d1d1d">${rn[0]}</b> · ${jn} joined<br>closes in ${L?'1:00:00':`<span class="cd">${left()}</span>`}</div><button class="obtn" data-hpgo="1">Order on HillPool ${ic('right')}</button></div>
+    </div>
+    <div class="card" style="margin-top:12px;padding:12px"><div class="row sp"><div class="row" style="gap:8px">${ic('clock')}<b style="font-size:14px">Today's HillPool runs</b></div><span class="sm">close 45 min before</span></div>
+     <div class="runs">${RUNS.map((x,i)=>`<span class="rchip ${i==(L?6:S.run)?'on':''}" style="${i<(L?6:5)?'opacity:.45':''}"><b>${x[0].replace(' pm','').replace(' am','')}</b><span>${i<(L?6:5)?(i==5?'on its way':'done'):i==S.run?S.joined+' in':x[1]+' in'}</span></span>`).join('')}</div></div>
+    <div class="row sp" style="margin-top:18px"><b style="font-size:19px">Order again</b><span style="color:#FC8019;font-weight:700;font-size:13px">See all →</span></div>
+    <div class="oagain">${RESTS.slice(0,4).map(x=>`<button data-rest="${x.id}"><span class="thumb" style="${pic(x.img)};width:64px;height:64px;border-radius:14px"></span><b>${x.name.split(' ')[0]}</b><span>on ${rn[0].replace(' pm','')} run</span></button>`).join('')}</div>
+    <div class="row sp" style="margin-top:18px" id="hplist"><b style="font-size:19px">On tonight's HillPool runs</b><span class="sm">5 of 41</span></div>
+    ${RESTS.map(x=>`<button class="rest" data-rest="${x.id}"><span class="thumb" style="${pic(x.img)};width:96px;height:96px"></span><div style="flex:1"><b style="font-size:15px">${x.name}</b><div class="sm">${x.cui} · ₹${x.cost} for one</div><div class="row" style="gap:6px;margin-top:6px"><span class="pill">${ic('star',12)} ${x.rate}</span><span class="pill" style="background:#F1EEF7;color:#3D1A7A">${x.hub}</span><span class="pill">HillPool ₹50</span></div></div></button>`).join('')}
+    <p class="sm" style="text-align:center;margin-top:12px">Sample restaurants for the demo.</p>
+   </div>
+  </div>`;}
+ case 'menu':{
+  if(!r)return V2('home');
+  return `<div class="pg">
+   <div class="row sp"><button class="back" data-go="home" aria-label="Back">${ic('left')}</button><span class="pill">${ic('search',12)} Search menu</span></div>
+   <div class="row" style="margin-top:14px"><span class="thumb" style="${pic(r.img)};width:64px;height:64px"></span><div><h2 class="h" style="font-size:24px">${r.name}</h2><div class="sm">${r.cui} · ${r.hub} · ${r.rate} ★</div></div></div>
+   <div class="card" style="margin-top:12px;padding:10px 12px;background:#FFF0E5"><div class="row" style="gap:8px;font-size:13px;font-weight:700;color:var(--pine2)">${ic('mtn')} On the ${RUNS[S.run][0]} HillPool run · picks up at 7:52 pm</div></div>
+   ${r.menu.map((m,i)=>{const q=S.cart[i]||0;return `<div class="item"><div style="flex:1"><span class="veg ${m.v?'':'nv'}"></span><div style="font-weight:800;margin-top:4px">${m.n}</div><div style="font-weight:700">₹${m.p}</div><div class="sm">${m.d}</div></div><div class="mimg" style="${pic(m.im)}">${q?`<div class="qty"><button data-q="${i}" data-d="-1" aria-label="Remove one">−</button>${q}<button data-q="${i}" data-d="1" aria-label="Add one">+</button></div>`:`<button class="add" data-q="${i}" data-d="1">ADD</button>`}</div></div>`}).join('')}
+   ${cnt()?`<div class="foot"><button class="big" data-go="checkout">${cnt()} item${cnt()>1?'s':''} · ₹${sub()} · View cart ${ic('right')}</button></div>`:''}
+  </div>`;}
+ case 'checkout':{
+  if(!cnt())return V2('menu');
+  const now=93,hp=fee();
+  return `<div class="pg">
+   <div class="row"><button class="back" data-go="menu" aria-label="Back">${ic('left')}</button><b class="d" style="font-size:20px">${r.name}</b></div>
+   <div class="card" style="margin-top:12px">${cartItems().map(x=>`<div class="line"><span>${x.q} × ${x.n}</span><b>₹${x.p*x.q}</b></div>`).join('')}</div>
+   <div style="font-weight:800;margin-top:16px">How should it come up the hill?</div>
+   <button class="opt ${S.mode=='now'?'on':''}" data-mode="now"><div class="row sp"><b>Now, on its own</b><b style="color:#C2410C">~₹${now} fees</b></div><div class="sm">About 45 min. One rider makes the 13 km trip just for you.</div></button>
+   <button class="opt ${S.mode=='pool'?'on':''}" data-mode="pool"><div class="row sp"><b class="row" style="gap:6px">${ic('mtn')} HillPool run</b><b style="color:var(--pine)">₹${hp} flat</b></div><div class="sm">Arrives with everyone else's order at your hostel drop point. ₹5 back if the bike fills.</div>
+    ${S.mode=='pool'?`<div class="runs">${RUNS.map((x,i)=>`<span class="rchip ${i==S.run?'on':''}" ${i<5?'disabled':`data-run="${i}" role="button" tabindex="0"`}><b>${x[0]}</b><span>${i<5?'closed':i==S.run?S.joined+' joined':x[1]+' joined'}</span></span>`).join('')}</div><div class="sm" style="margin-top:8px">Orders for ${RUNS[S.run][0]} close at ${S.run==5?'7:45 pm':'45 min before'}. Drop point: Hostel C, ground-floor shelf.</div>`:''}</button>
+   <div class="card" style="margin-top:12px"><div class="line"><span>Item total</span><b>₹${sub()}</b></div><div class="line"><span>Delivery ${S.mode=='pool'?'(HillPool, pooled)':'(13.2 km)'}</span><b>${S.mode=='pool'?`<s>₹${now}</s> ₹${hp}`:'₹'+now}</b></div>${S.mode=='pool'?`<div class="line" style="color:var(--pine);font-weight:700"><span>You save</span><span>₹${now-hp}</span></div>`:''}<div class="line" style="border-top:1px solid #E6EBE4;margin-top:6px;padding-top:8px;font-weight:800"><span>To pay</span><span>₹${sub()+(S.mode=='pool'?hp:now)}</span></div></div>
+   <div class="foot"><button class="big ${S.mode=='pool'?'lime':''}" data-act="pay">${S.mode=='pool'?`Join the ${RUNS[S.run][0]} run · ₹${sub()+hp}`:`Order now · ₹${sub()+now}`}</button></div>
+  </div>`;}
+ case 'pool':{
+  const n=S.joined,pct=Math.min(1,n/15),C=2*Math.PI*78;
+  return `<div class="pg">
+   <div class="row sp"><button class="back" data-go="home" aria-label="Back">${ic('left')}</button><span class="pill c">${ic('clock',12)} closes in <span class="cd">${left()}</span></span></div>
+   <div style="text-align:center;margin-top:6px"><div class="sm" style="font-weight:700">${RUNS[S.run][0]} run · Hostel C drop point</div>
+   <svg viewBox="0 0 200 200" style="width:230px;margin:6px auto 0;display:block"><circle cx="100" cy="100" r="78" fill="none" stroke="#E1E8DF" stroke-width="18"/><circle cx="100" cy="100" r="78" fill="none" stroke="${n>=15?'#FC8019':n>=12?'#1F9D55':'#8B6FC9'}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 100 100)" style="transition:stroke-dasharray .6s"/><text x="100" y="98" text-anchor="middle" font-family="'Plus Jakarta Sans'" font-weight="900" font-size="58" fill="#0E1F17">${n}</text><text x="100" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#5A6B60">of 15 on this bike</text></svg>
+   <div class="d" style="font-size:22px;font-weight:900;margin-top:4px">${n>=15?'Bike full. Everyone gets ₹5 back.':n>=12?`Run confirmed. ${15-n} more and everyone gets ₹5 back.`:`${12-n} more to confirm the run`}</div></div>
+   <div class="ladder"><div class="rung ${n>=1?'hit':''}"><b>₹50</b>you pay now</div><div class="rung ${n>=12?'hit':''}"><b>12</b>run confirmed</div><div class="rung ${n>=15?'hit':''}"><b>₹45</b>at 15, ₹5 back</div></div>
+   <div class="card" style="margin-top:12px"><div class="row sp"><b>Who's on this run</b><span class="sm">${n} orders · 4 restaurants</span></div>
+    <div class="row" style="gap:0;margin-top:10px;flex-wrap:wrap;row-gap:6px">${NAMES.slice(0,Math.min(n,14)).map((x,i)=>`<span class="av" style="background:${x[1]}">${S.mine&&i==n-1?'You':x[0]}</span>`).join('')}${n>14?`<span class="av" style="background:#0E1F17">+${n-14}</span>`:''}</div>
+    <div class="sm" style="margin-top:10px">Your order: ${cnt()} items from ${r?r.name:'—'} · ₹${fee()} fee held</div></div>
+   <button class="big ghost" style="margin-top:12px" data-act="invite">${ic('share')} Invite your wing</button>
+   <div class="foot"><button class="big" data-act="cut">${ic('lock')} Skip to cutoff (7:45 pm)</button></div>
+  </div>`;}
+ case 'cutoff':{
+  const n=S.joined;
+  return `<div class="pg">
+   <div class="hero"><span class="pill l">${ic('lock',12)} Run locked at 7:45 pm</span><h2 class="h" style="color:#fff;margin-top:10px">${n} orders, ${n>15?'2 bikes':'1 bike'}, 1 trip up the hill</h2><p style="color:#E4D9F5;margin:6px 0 0;font-size:14px">Every held cart is now placed with Swiggy, addressed to the Hostel C drop point.</p></div>
+   <div class="card" style="margin-top:14px"><b>Pickup plan</b>
+    ${[['Police Bazar','7:52 pm','Jadoh & Co., Ridge Biryani Kitchen',n-9],['Laitumkhrah','7:58 pm','Laitum Momo House, Night Owl Rolls',5],['Nongthymmai','8:03 pm','Pinewood Pizza',4]].map(h=>`<div class="row" style="padding:10px 0;border-bottom:1px solid #E6EBE4"><span class="thumb" style="width:44px;height:44px;border-radius:12px;background:#FFF0E5;color:var(--pine);font-size:16px">${h[3]}</span><div style="flex:1"><b style="font-size:14px">${h[0]} · ${h[1]}</b><div class="sm">${h[2]}</div></div></div>`).join('')}
+    <div class="sm" style="margin-top:8px">Restaurants pack to one pickup time per run, in one sealed run bag (tag HP-830-C).</div></div>
+   <div class="card" style="margin-top:10px"><div class="row sp"><b>Your order</b><span class="pill l">${ic('check',12)} placed</span></div><div class="sm" style="margin-top:4px">${r?r.name:''} · ${cnt()} items · bag HP-830-C-07</div><div class="line" style="margin-top:6px"><span>HillPool fee</span><b>₹${fee()}${n>=15?' (₹5 back after delivery)':''}</b></div></div>
+   <div class="foot"><button class="big" data-go="track">Track the run ${ic('right')}</button></div></div>`;}
+ case 'track':{
+  const st=[['Orders locked','7:45 pm',S.joined+' carts placed with Swiggy'],['Police Bazar pickup','7:52 pm',(S.joined-9)+' bags'],['Laitumkhrah pickup','7:58 pm','5 bags'],['Nongthymmai pickup','8:03 pm','4 bags'],['Climbing to Umsawli','8:05 to 8:27 pm','13 km, one rider'],['At Hostel C drop point','8:30 pm','Shelf C-07']];
+  return `<div class="pg">
+   <div class="row sp"><b class="d" style="font-size:20px">${RUNS[S.run][0]} run</b><span class="pill ${S.trk>=5?'l':'c'}">${S.trk>=5?'Arrived':'ETA 8:30 pm'}</span></div>
+   <div class="card" style="margin-top:12px;padding:8px;background:#EAF0E7"><svg id="map" viewBox="0 0 340 210" style="width:100%;display:block">
+    <path d="M0 210 L0 150 L60 120 L110 140 L170 95 L230 60 L290 35 L340 20 L340 210Z" fill="#D5E3D2"/>
+    <path d="M0 210 L0 175 L80 160 L150 170 L220 120 L300 90 L340 80 L340 210Z" fill="#C3D8BF"/>
+    <path id="route" d="M30 168 C55 160 70 150 92 150 C110 150 120 160 140 156 C170 150 175 125 200 115 C230 103 240 92 255 80 C270 68 285 60 300 52" fill="none" stroke="#FC8019" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>
+    ${[[30,168,'Police Bazar'],[92,150,'Laitumkhrah'],[140,156,'Nongthymmai']].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#fff" stroke="#FC8019" stroke-width="3"/><text x="${p[0]+(p[2]=='Police Bazar'?14:0)}" y="${p[1]+(p[2]=='Laitumkhrah'?-14:22)}" text-anchor="middle" font-size="11" font-weight="700" fill="#2D0E5C">${p[2]}</text>`).join('')}
+    <rect x="284" y="8" width="44" height="28" rx="6" fill="#FC8019"/><text x="306" y="26" text-anchor="middle" font-size="10" font-weight="800" fill="#FFE3CC">IIM</text><text x="278" y="40" text-anchor="end" font-size="11" font-weight="700" fill="#2D0E5C">Umsawli</text>
+    <text x="205" y="148" font-size="11" font-weight="800" fill="#FC8019">13 km climb</text>
+    <g id="rider"><circle r="13" fill="#FF6A3D"/><g transform="translate(-8 -8) scale(.68)" stroke="#fff" fill="none" stroke-width="2.4" stroke-linecap="round">${P.bike}</g></g>
+   </svg></div>
+   <div class="card" style="margin-top:10px"><div class="tl">${st.map((s,i)=>`<div class="${i<S.trk?'done':i==S.trk?'now':''}"><b>${s[0]}</b><span>${s[1]} · ${s[2]}</span></div>`).join('')}</div></div>
+   <div class="card" style="margin-top:10px"><div class="row">${ic('bike',22)}<div style="flex:1"><b>Rider: Bah Kyrsoi</b><div class="sm">${S.joined} bags on ${S.joined>15?2:1} bike${S.joined>15?'s':''} · insulated run bag</div></div></div></div>
+   <div class="foot">${S.trk>=5?`<button class="big lime" data-go="collect">Your bag has arrived. Collect it ${ic('right')}</button>`:`<button class="big ghost" data-act="trk">Advance the run ${ic('right')}</button>`}</div></div>`;}
+ case 'collect':
+  return `<div class="pg">
+   <div class="row sp"><button class="back" data-go="track" aria-label="Back">${ic('left')}</button><span class="pill l">At drop point</span></div>
+   ${S.picked?`<div style="text-align:center;margin-top:8px"><div style="height:180px;border-radius:22px;${pic('spread')};position:relative"><span style="position:absolute;left:50%;bottom:-26px;transform:translateX(-50%);width:56px;height:56px;border-radius:50%;background:var(--pine);color:#fff;display:grid;place-items:center;border:4px solid var(--fog)">${ic('check',28)}</span></div><div style="height:14px"></div><h2 class="h" style="margin-top:16px">Enjoy your dinner</h2><p class="sm" style="font-size:14px">Collected at 8:34 pm from shelf C-07.</p></div>
+    <div class="card" style="margin-top:18px"><div class="line"><span>Fee if ordered now</span><s>₹93</s></div><div class="line"><span>HillPool fee</span><b>₹50</b></div>${S.joined>=15?`<div class="line" style="color:var(--pine);font-weight:700"><span>Bike filled, back to Swiggy Money</span><span>−₹5</span></div>`:''}<div class="line" style="border-top:1px solid #E6EBE4;margin-top:6px;padding-top:8px;font-weight:800"><span>You saved</span><span style="color:var(--pine)">₹${93-fee()}</span></div></div>
+    <div class="card" style="margin-top:10px;background:#3D1A7A;color:#fff"><b>Tonight's run</b><div style="color:#E4D9F5;font-size:13px;margin-top:4px">${S.joined} students saved ₹${(93-fee())*S.joined} together. One rider made one trip instead of ${S.joined}.</div></div>
+    <div class="foot"><button class="big ghost" data-go="ops">See the Swiggy ops view ${ic('right')}</button></div>`
+   :`<div style="text-align:center;margin-top:18px"><div class="sm" style="font-weight:700">Hostel C · ground floor shelf</div><div class="d" style="font-size:64px;font-weight:900;color:var(--pine);line-height:1.1">C-07</div><div class="sm">Show this code to the shelf scanner</div>
+    <div class="otp">${'4821'.split('').map(d=>`<span>${d}</span>`).join('')}</div><div class="sm">Held until 9:00 pm. Unclaimed bags stay 30 minutes after that.</div></div>
+    <div class="card" style="margin-top:16px"><div class="row">${ic('bag',22)}<div><b>${r?r.name:'Your order'}</b><div class="sm">${cnt()} items · bag HP-830-C-07 · sealed</div></div></div></div>
+    <div class="foot"><button class="big" data-act="pick">${ic('check')} Scan and collect</button></div>`}
+  </div>`;
+ }
+ return '';
+}
+function V2(s){S.scr=s;return V()}
+
+function chrome(){
+ const tab=['home','menu','checkout','pool'].includes(S.scr);
+ $('chrome').innerHTML=tab&&!document.querySelector('.foot')?`<div class="tabs"><div class="on">${ic('home',22)}Food</div><div>${ic('dine',22)}Dineout</div><div>${ic('bolt',22)}Instamart</div><div>${ic('bag',22)}Orders</div><div>${ic('wallet',22)}Wallet</div></div>`:'';
+ setStatus();
+ $('ov').innerHTML=(S.toast?`<div class="toast">${ic('check',20)}<span>${S.toast}</span></div>`:'')+(S.thin?thinSheet():'');
+}
+function thinSheet(){
+ return `<div class="modal"><div class="sheet"><span class="pill c">2:30 pm run</span><h3 class="h" style="font-size:22px;margin-top:10px">Only 6 orders so far. A run needs 12.</h3><p class="sm" style="font-size:14px">At 1:45 pm the run will not go on its own. Your cart is safe. What would you like?</p>
+ <button class="opt on" data-thin="move"><b>Move to the 3:30 pm merged run</b><div class="sm">2:30 and 4:30 pm runs join into one. Keeps your cart and the ₹50 fee. 12 so far, so it goes.</div></button>
+ <button class="opt" data-thin="now"><b>Get it now, on its own</b><div class="sm">About 45 min, ~₹93 in fees.</div></button>
+ <button class="opt" data-thin="cancel"><b>Cancel for a full refund</b><div class="sm">₹50 back to your payment method.</div></button></div></div>`;
+}
+
+function why(){const w=WHY[S.scr];$('why').innerHTML=`<h3>${w[0]}</h3><div style="color:var(--mut)">${w[1]}</div>`}
+
+/* ops desk */
+function desk(){
+ const max=50;
+ const n=+($('ordN')?.value||15);
+ $('desk').innerHTML=`<div class="row sp" style="flex-wrap:wrap"><div><span class="pill" style="background:var(--bg);color:var(--ink)">Swiggy ops · Run Engine</span><h2 class="d" style="font-size:30px;margin:8px 0 0;line-height:1.05">Umsawli cluster, today</h2><div style="color:var(--mut);font-size:13px">IIM Shillong · ~1,000 students on campus · forecast from order history and our survey</div></div><button class="cbtn" data-go="home">${ic('left')} Back to the student app</button></div>
+ <div class="kpis"><div class="kpi"><b>~220</b><span>orders forecast today</span></div><div class="kpi"><b>7</b><span>runs a day, last one 9:30 pm</span></div><div class="kpi"><b>18</b><span>bike trips up the hill, not ~220</span></div><div class="kpi"><b style="color:var(--pine)">+₹3</b><span>margin per order, from about −₹10</span></div></div>
+ <b>Forecast orders per run</b> <span style="color:var(--mut);font-size:13px">· most demand is dinner, 6:30 to 9:30 pm. No runs after that: restaurants close by 10 to 11 pm</span>
+ <div class="plan">${FORECAST.map((v,i)=>`<div class="col"><span>${v}</span><i style="height:${v/max*150}px;background:${i>=3?'#FC8019':'#B9C4BC'}"></i><span style="color:var(--mut);font-weight:600">${RUNS[i][0].replace(':30','').replace(' ','')}</span></div>`).join('')}<div class="thr" style="bottom:${12/max*150+21}px"><span>12 = break-even</span></div></div>
+ <div class="row" style="gap:14px;font-size:12px;color:var(--mut);font-weight:700;margin-top:8px;flex-wrap:wrap"><span class="row" style="gap:5px"><i class="dot" style="background:#B9C4BC"></i>Day runs</span><span class="row" style="gap:5px"><i class="dot" style="background:#FC8019"></i>Evening runs, 6:30 to 9:30 pm (3 bikes each)</span></div>
+ <div class="two">
+  <div class="box" style="background:var(--bg);border:0"><h3>What a run costs, per order</h3><label for="ordN" style="font-size:13px;color:var(--mut)">Orders in the run: <b id="nOut" style="color:var(--ink)">${n}</b></label><input type="range" id="ordN" min="6" max="30" value="${n}">
+   <div id="econ"></div></div>
+  <div class="box" style="background:var(--bg);border:0"><h3>8:30 pm run manifest</h3><table class="mini"><tr><td>Police Bazar · 7:52</td><td>6 bags</td></tr><tr><td>Laitumkhrah · 7:58</td><td>5 bags</td></tr><tr><td>Nongthymmai · 8:03</td><td>4 bags</td></tr><tr><td>Rider</td><td>1 bike, paid per run</td></tr><tr><td>Drop</td><td>Hostel C shelves</td></tr></table>
+   <h3 style="margin-top:14px">Thin runs</h3><div style="font-size:13px;color:var(--mut)">2:30 pm (6) and 4:30 pm (5) merge into a 3:30 pm run. Students are offered: move, order now, or cancel.</div></div>
+ </div>
+ <p style="font-size:12px;color:var(--mut);margin:14px 0 0">Modelled figures: ₹400 per bike run plus ₹15 pickup per order, 15 bags per bike, fee ₹50 or ₹45 at 15+. To be firmed up with rider interviews and receipts.</p>`;
+ econ();
+}
+function econ(){
+ const n=+$('ordN').value;$('nOut').textContent=n;
+ const bikes=Math.ceil(n/15),cost=Math.round(bikes*400/n+15),f=n>=15?45:50,m=f-cost;
+ $('econ').innerHTML=`<table class="mini"><tr><td>Bikes needed</td><td>${bikes}</td></tr><tr><td>Swiggy cost per order</td><td>₹${cost}</td></tr><tr><td>Student pays</td><td>₹${f}</td></tr><tr><td>Margin per order</td><td style="color:${m>=0?'#1F9D55':'#C2410C'}">${m>=0?'+':'−'}₹${Math.abs(m)}</td></tr><tr><td>Today, solo trip</td><td>cost ~₹120, margin about −₹10</td></tr></table>${n<12?`<div style="color:var(--coral);font-weight:800;font-size:13px;margin-top:8px">Below 12: merge or offer fallback</div>`:''}`;
+}
+
+/* render */
+let lastScr;
+function render(){
+ const ops=S.scr=='ops';
+ $('stage').classList.toggle('ops',ops);
+ if(ops){desk()}else{
+  const keep=lastScr==S.scr?$('vp').scrollTop:0;
+  $('vp').innerHTML=V();
+  $('vp').scrollTop=keep;
+  chrome();
+  if(S.scr=='track')moveRider();
+  document.querySelectorAll('.runs').forEach(r=>{const o=r.querySelector('.rchip.on');if(o)r.scrollLeft=o.offsetLeft-r.offsetLeft-60});
+ }
+ lastScr=S.scr;
+ nav();why();
+ $('clock').textContent=fmt(S.clock).replace(/ (am|pm)/,'');
+}
+
+function moveRider(){
+ const p=$('route'),g=$('rider');if(!p||!g)return;
+ const L=p.getTotalLength(),f=[0,0,.3,.5,.75,1][S.trk];
+ const pt=p.getPointAtLength(L*f);g.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
+}
+
+function toast(t){S.toast=t;chrome();clearTimeout(toast.h);toast.h=setTimeout(()=>{S.toast=null;chrome()},2200)}
+
+/* actions */
+function go(s){
+ if(s==S.scr)return;
+ S.scr=s;
+ if(s=='login'&&!S.signed){}
+ if(s=='home'){ensureSigned();log('mcp','search_restaurants','{ addressId: "addr_hostelC", query: "" }','41 restaurants deliver to Umsawli (5 shown)');log('hp','hillpool.get_runs','{ campus: "umsawli", date: "today" }',S.locked?'8:30 pm locked · next open run 9:30 pm · 7 joined':`next open run 8:30 pm · ${S.joined} joined · closes 7:45 pm`)}
+ if(s=='menu'){ensureSigned();if(!S.rest)S.rest='r2';const r=RESTS.find(x=>x.id==S.rest);log('mcp','get_restaurant_menu',`{ restaurantId: "${r.id}" }`,`${r.menu.length} items · ${r.name}`)}
+ if(s=='checkout'){ensureSigned();if(!S.rest)S.rest='r2';if(!cnt()){S.cart={0:1,3:1};log('mcp','update_food_cart','{ restaurantId: "r2", items: [biryani ×1, meetha ×1] }','cart ₹310')}log('mcp','get_food_cart','{}',`${cnt()} items · ₹${sub()}`);log('mcp','fetch_food_coupons','{ restaurantId: "'+S.rest+'" }','2 coupons · none beat HillPool');log('hp','hillpool.quote','{ mode: ["now","pool"], km: 13.2 }','now ~₹93 · pool ₹50 flat')}
+ if(s=='pool'&&!S.mine){autoJoin()}
+ if(s=='cutoff')doCut();
+ if(s=='track'){if(!S.locked)doCut();S.trk=Math.max(S.trk,0);log('mcp','track_food_order','{ orderId: "SW-48213-07" }','status: CONFIRMED · polling every 10 s')}
+ if(s=='collect'){if(!S.locked)doCut();S.trk=5}
+ if(s=='ops'){log('hp','runengine.forecast','{ cluster: "umsawli", date: "today" }','7 runs · ~220 orders · 2:30 + 4:30 pm merged')}
+ render();
+}
+function ensureSigned(){if(!S.signed){S.signed=true;log('auth','OAuth 2.1 + PKCE','phone +91 98•••• 4210, OTP verified','access token for Swiggy MCP');log('mcp','get_addresses','{}','1 address · IIM Shillong, Umsawli, Hostel C')}}
+function autoJoin(){ensureSigned();if(!S.rest)S.rest='r2';if(!cnt())S.cart={0:1,3:1};S.mine=true;S.joined++;log('hp','hillpool.hold_cart',`{ run: "20:30", feeCap: 50, cart: ${cnt()} items }`,'held · place_food_order deferred to cutoff');log('hp','hillpool.charge_fee','{ amount: 50 }','₹50 held (simulated wallet)')}
+function doCut(){
+ if(S.locked)return;ensureSigned();if(!S.mine)autoJoin();
+ S.locked=true;S.clock=Math.max(S.clock,cutoff);
+ log('hp','hillpool.lock_run','{ run: "20:30" }',`${S.joined} carts · ${S.joined>=12?'run goes':'below 12, fallback offered'}`);
+ log('mcp','create_address','{ label: "HillPool drop · Hostel C", lat: 25.6, lng: 91.9 }','addr_drop_C');
+ log('mcp','place_food_order',`×${S.joined} { addressId: "addr_drop_C", payment: "per student" }`,`${S.joined} orders placed · yours SW-48213-07`);
+ log('mcp','get_food_orders','{ since: "19:45" }',`${S.joined} confirmed · no retries needed`);
+}
+function join(){
+ if(S.locked){toast('This run is locked. New orders go to the 9:30 pm run, the last one tonight.');return}
+ S.joined++;
+ log('hp','hillpool.pool_update',`{ run: "20:30" }`,`joined: ${S.joined} · fee ₹${fee()}`);
+ if(S.joined==12)toast('12 orders. The 8:30 pm run is confirmed.');
+ if(S.joined==15){toast('Bike full. Everyone on this run gets ₹5 back.');log('hp','hillpool.fee_drop','{ run: "20:30", newFee: 45 }','₹5 refund queued for every student')}
+ render();
+}
+
+document.addEventListener('click',e=>{
+ const hp=e.target.closest('[data-hpgo]');if(hp){const el=$('hplist');if(el)$('vp').scrollTo({top:el.offsetTop-60,behavior:'smooth'});toast('Pick any restaurant. It rides up on the '+RUNS[S.locked?6:S.run][0]+' run.');return}
+ const t=e.target.closest('[data-go],[data-act],[data-rest],[data-q],[data-mode],[data-run],[data-thin]');if(!t)return;
+ const d=t.dataset;
+ if(d.go)go(d.go);
+ else if(d.rest){S.rest=d.rest;S.cart={};lastScr=null;S.scr='x';go('menu')}
+ else if(d.q!=null){const i=+d.q;S.cart[i]=Math.max(0,(S.cart[i]||0)+ +d.d);const r=RESTS.find(x=>x.id==S.rest);log('mcp','update_food_cart',`{ restaurantId: "${r.id}", item: "${r.menu[i].n}", qty: ${S.cart[i]} }`,`cart ${cnt()} items · ₹${sub()}`);render()}
+ else if(d.mode){S.mode=d.mode;render()}
+ else if(d.run){S.run=+d.run;render()}
+ else if(d.thin){S.thin=false;const m={move:['hillpool.move_run','{ from: "14:30", to: "15:30" }','moved · cart kept'],now:['place_food_order','{ mode: "now" }','placed on demand · ~₹93 fees'],cancel:['flush_food_cart','{}','cart cleared · ₹50 refunded']}[d.thin];log(d.thin=='move'?'hp':'mcp',...m);toast(d.thin=='move'?'Moved to the 3:30 pm merged run.':d.thin=='now'?'Ordered now. Arrives in about 45 min.':'Cancelled. ₹50 refunded.');render()}
+ else if(d.act){
+  const a=d.act;
+  if(a=='signin'){ensureSigned();render()}
+  if(a=='pay'){if(S.mode=='now'){log('mcp','place_food_order','{ mode: "now", addressId: "addr_hostelC" }','(demo stops here: real order not placed)');toast('In the demo we stay with HillPool.');S.mode='pool';render();return}autoJoin();S.scr='x';go('pool')}
+  if(a=='invite'){log('hp','hillpool.invite_link','{ run: "20:30", wing: "C-2" }','hillpool.link/830-C2');try{navigator.clipboard.writeText('Join tonight\'s 8:30 pm HillPool run: hillpool.link/830-C2').catch(()=>{})}catch(_){}toast('Invite link copied. Share it with your wing.')}
+  if(a=='cut')go('cutoff');
+  if(a=='trk'){S.trk=Math.min(5,S.trk+1);S.clock=[cutoff,19*3600+52*60,19*3600+58*60,20*3600+3*60,20*3600+15*60,20*3600+30*60][S.trk];log('mcp','track_food_order','{ orderId: "SW-48213-07" }',['CONFIRMED','PICKED_UP · Police Bazar','PICKED_UP · Laitumkhrah','PICKED_UP · Nongthymmai','ON_THE_WAY · 6 km to go','ARRIVED · Hostel C'][S.trk]);render()}
+  if(a=='pick'){S.picked=true;S.clock=20*3600+34*60;log('hp','hillpool.verify_otp','{ shelf: "C-07", otp: "••••" }','released');if(S.joined>=15)log('hp','hillpool.refund','{ to: "Swiggy Money", amount: 5 }','credited (simulated)');render()}
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id=='ordN')econ()});
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.dataset?.run){e.target.click()}});
+$('cJoin').onclick=()=>{if(!['pool','home'].includes(S.scr)){S.scr='x';go('pool')}join()};
+$('cCut').onclick=()=>go('cutoff');
+$('cThin').onclick=()=>{if(S.scr=='ops'||S.scr=='why'||S.scr=='login'){S.scr='x';go('home')}S.thin=true;log('hp','hillpool.check_min_run','{ run: "14:30" }','6 of 12 · offer merge / now / cancel');chrome()};
+$('cReset').onclick=()=>{stop();reset();lastScr=null;render();$('cap').textContent='Demo reset. Pick a screen or press play.'};
+
+/* clock */
+setInterval(()=>{if(!S.locked&&S.clock<cutoff){S.clock++;document.querySelectorAll('.cd').forEach(c=>c.textContent=left());$('clock').textContent=fmt(S.clock).replace(/ (am|pm)/,'')}},1000);
+
+/* walkthrough */
+const STEPS=[
+ ['IIM Shillong is 13 km up the hill. Students pay about ₹93 in fees per order, so many don\'t order.',()=>go('why'),5200],
+ ['The student signs in with their own Swiggy account. Swiggy MCP returns their campus address.',()=>go('login'),3000],
+ ['',()=>{ensureSigned();render()},2200],
+ ['Home shows real restaurants (search_restaurants) and the next HillPool run from our timetable.',()=>go('home'),5000],
+ ['They open a restaurant. Menu and cart are normal Swiggy MCP calls.',()=>{S.rest='r2';S.cart={};S.scr='x';go('menu')},3000],
+ ['',()=>{document.querySelector('[data-q="0"]')?.click()},1400],
+ ['',()=>{document.querySelector('[data-q="3"]')?.click()},2000],
+ ['At checkout: Now costs ~₹93 in fees. HillPool costs ₹50 flat on the 8:30 pm run.',()=>go('checkout'),3000],
+ ['',()=>{S.mode='now';render()},1800],
+ ['',()=>{S.mode='pool';render()},3000],
+ ['They join the run. We hold the cart and charge the ₹50 fee. The order is placed later, at cutoff.',()=>{autoJoin();S.scr='x';go('pool')},3600],
+ ['The pool counter fills as others join. 12 confirms the run.',()=>join(),1300],
+ ['',()=>join(),1600],
+ ['At 15 the bike is full and everyone gets ₹5 back. Invite your wing to fill it faster.',()=>join(),3400],
+ ['At 7:45 pm the run locks. Every held cart is placed through place_food_order to the hostel drop point.',()=>go('cutoff'),5200],
+ ['One rider, three hub pickups, one 13 km climb. track_food_order every 10 seconds.',()=>go('track'),2200],
+ ['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),1500],['',()=>document.querySelector('[data-act="trk"]')?.click(),2000],
+ ['The bag waits on a numbered shelf at the hostel. The student shows an OTP to collect it.',()=>go('collect'),3600],
+ ['',()=>document.querySelector('[data-act="pick"]')?.click(),4200],
+ ['If an afternoon run has fewer than 12 orders, it merges with the next one, or the student orders now or cancels.',()=>{S.thin=true;S.scr='x';go('home');S.thin=true;chrome()},4200],
+ ['',()=>{S.thin=false;chrome()},600],
+ ['On Swiggy\'s side, the Run Engine forecasts every run, merges thin ones and turns a loss-making lane positive.',()=>go('ops'),6000],
+ ['That\'s HillPool: one ride up the hill, everyone pays less.',()=>{},3000]
+];
+let tm=null,si=0;
+function stop(){clearTimeout(tm);tm=null;$('play').querySelector('span').textContent='Play the full walkthrough'}
+function step(){if(si>=STEPS.length){stop();return}const [c,f,w]=STEPS[si++];if(c)$('cap').textContent=c;f();tm=setTimeout(step,w)}
+$('play').onclick=()=>{if(tm){stop();return}reset();lastScr=null;si=0;$('play').querySelector('span').textContent='Stop walkthrough';step()};
+
+function setStatus(){const y=$('vp').scrollTop;$('status').className='status'+((S.scr=='login'||(S.scr=='home'&&y<180)||(['why','cutoff'].includes(S.scr)&&y<120))?' lt':'')}
+$('vp').addEventListener('scroll',setStatus);
+
+reset();render();
+}
+</script>
+</body>
+</html>
