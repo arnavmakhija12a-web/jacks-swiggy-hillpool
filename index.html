@@ -215,7 +215,7 @@ body{font-family:'Plus Jakarta Sans',Figtree,system-ui,sans-serif}
     <div class="box">
       <h3>Swiggy MCP console</h3>
       <div class="leg"><span><i class="dot" style="background:var(--sky)"></i>Swiggy MCP tool</span><span><i class="dot" style="background:var(--coral)"></i>HillPool layer (our code)</span><span><i class="dot" style="background:var(--plum)"></i>Sign-in</span></div>
-      <p style="margin:8px 0 0;color:var(--mut);font-size:12px">Tool names and arguments follow Swiggy's Food MCP server. Responses here are sample data. Swiggy MCP has no scheduling or pooling tools, so runs, the pool counter and drop points live in our layer.</p>
+      <p style="margin:8px 0 0;color:var(--mut);font-size:12px">Every tool name and argument here is checked against Swiggy's Food MCP docs (20 tools). <b>Responses on this page are simulated</b>: it makes no live calls to Swiggy, because a hosted site needs Swiggy's approval first. Swiggy MCP has no scheduling or pooling tools, so runs, the pool counter and drop points live in our layer.</p>
     </div>
     <div class="box" id="why"></div>
     <div class="log" id="log"></div>
@@ -289,7 +289,7 @@ function reset(){
 /* console log */
 function log(k,tool,args,res){
  const t=fmt(S.clock);
- const lab={mcp:'Swiggy MCP',hp:'HillPool layer',auth:'Sign-in'}[k];
+ const lab={mcp:/LIVE/.test(tool)?'Swiggy MCP · live':'Swiggy MCP · simulated',hp:'HillPool layer',auth:'Sign-in · simulated'}[k];
  const el=document.createElement('div');
  el.className='ev '+k;
  el.innerHTML=`<div class="t"><span>${tool}</span><small>${lab} · ${t}</small></div>${args?`<code>→ ${args}</code>`:''}${res?`<code>← ${res}</code>`:''}`;
@@ -325,8 +325,8 @@ const WHY={
  menu:['Normal Swiggy ordering','Menu and cart are standard Swiggy MCP calls. Any restaurant in Police Bazar, Laitumkhrah or Nongthymmai can go on the run, and every student keeps their own cart and payment (unlike Group Order).'],
  checkout:['The choice that matters','The same cart, two ways to deliver. Now: about ₹93 in fees and its own rider. HillPool: a flat ₹50, settling to ₹45 if the bike fills. 86% of students preferred the pooled run or said it depends. We hold the cart and do not place the order yet.'],
  pool:['The pool counter','Live count of who has joined the 8:30 pm run. At 12 orders the run is confirmed (break-even). At 15 the bike is full and everyone gets ₹5 back. 69% said they would get friends to order.'],
- cutoff:['Cutoff at T−45 min','At 7:45 pm our layer locks the run and places each held order through place_food_order, all addressed to the hostel drop point. place_food_order is not idempotent, so we confirm with get_food_orders before any retry.'],
- track:['One rider, one trip up the hill','One rider picks up from the three hubs and makes a single 13 km climb. track_food_order is polled no faster than every 10 seconds. The rider position on the map is simulated.'],
+ cutoff:['Cutoff at T−45 min','At 7:45 pm our layer locks the run and places each held order through place_food_order, all addressed to the hostel drop point. place_food_order is not idempotent, so after any error we check get_food_orders (activeOnly) before retrying.'],
+ track:['One rider, one trip up the hill','One rider picks up from the three hubs and makes a single 13 km climb. track_food_order returns orderStatus and etaText for each order. The rider position on the map is simulated.'],
  collect:['Hostel drop point and OTP','Bags go to a numbered shelf at the hostel, not the main gate: only 41% of students would walk to the gate. The student shows an OTP to collect. If the run filled, ₹5 goes back to Swiggy Money.'],
  ops:['Run Engine (Swiggy ops)','Swiggy-side view of one dinner run: pool orders from many students, hold them to cutoff, time each kitchen to its pickup, split the bags across 2 riders who leave together, enter on one gate pass and hand over at the hostel blocks. The north star is profit per run.']
 };
@@ -562,12 +562,12 @@ function go(s){
  if(s==S.scr)return;
  S.scr=s;
  if(s=='login'&&!S.signed){}
- if(s=='home'){ensureSigned();log('mcp','search_restaurants','{ addressId: "addr_hostelC", query: "" }','41 restaurants deliver to Umsawli (5 shown)');log('hp','hillpool.get_runs','{ campus: "umsawli", date: "today" }',S.locked?'8:30 pm run locked and on its way · last dinner run tonight':`next open run 8:30 pm · ${S.joined} joined · closes 7:45 pm`)}
- if(s=='menu'){ensureSigned();if(!S.rest)S.rest='r2';const r=RESTS.find(x=>x.id==S.rest);log('mcp','get_restaurant_menu',`{ restaurantId: "${r.id}" }`,`${r.menu.length} items · ${r.name}`)}
- if(s=='checkout'){ensureSigned();if(!S.rest)S.rest='r2';if(!cnt()){S.cart={0:1,3:1};log('mcp','update_food_cart','{ restaurantId: "r2", items: [biryani ×1, meetha ×1] }','cart ₹310')}log('mcp','get_food_cart','{}',`${cnt()} items · ₹${sub()}`);log('mcp','fetch_food_coupons','{ restaurantId: "'+S.rest+'" }','2 coupons · none beat HillPool');log('hp','hillpool.quote','{ mode: ["now","pool"], km: 13.2 }','now ~₹93 · pool ₹50 flat')}
+ if(s=='home'){ensureSigned();log('mcp','search_restaurants','{ query: "biryani", addressId: "addr_hostelC" }','data.restaurants: 5 OPEN near Umsawli (sample)');log('hp','hillpool.get_runs','{ campus: "umsawli", date: "today" }',S.locked?'8:30 pm run locked and on its way · last dinner run tonight':`next open run 8:30 pm · ${S.joined} joined · closes 7:45 pm`)}
+ if(s=='menu'){ensureSigned();if(!S.rest)S.rest='r2';const r=RESTS.find(x=>x.id==S.rest);log('mcp','get_restaurant_menu',`{ restaurantId: "${r.id}", addressId: "addr_hostelC" }`,`${r.menu.length} items · ${r.name}`)}
+ if(s=='checkout'){ensureSigned();if(!S.rest)S.rest='r2';if(!cnt()){S.cart={0:1,3:1};log('mcp','update_food_cart','{ restaurantId: "r2", addressId: "addr_hostelC", cartItems: [{ menu_item_id: … } ×2] }','cart ₹310')}log('mcp','get_food_cart','{ addressId: "addr_hostelC" }',`${cnt()} items · ₹${sub()}`);log('mcp','fetch_food_coupons','{ restaurantId: "'+S.rest+'", addressId: "addr_hostelC" }','2 coupons · none beat HillPool');log('hp','hillpool.quote','{ mode: ["now","pool"], km: 13.2 }','now ~₹93 · pool ₹50 flat')}
  if(s=='pool'&&!S.mine){autoJoin()}
  if(s=='cutoff')doCut();
- if(s=='track'){if(!S.locked)doCut();S.trk=Math.max(S.trk,0);log('mcp','track_food_order','{ orderId: "SW-48213-07" }','status: CONFIRMED · polling every 10 s')}
+ if(s=='track'){if(!S.locked)doCut();S.trk=Math.max(S.trk,0);log('mcp','track_food_order','{ orderId: "SW-48213-07" }','orderStatus: CONFIRMED')}
  if(s=='collect'){if(!S.locked)doCut();S.trk=6}
  if(s=='ops'){log('hp','runengine.forecast','{ cluster: "umsawli", date: "today" }','8:30 pm run · 14 orders · 2 riders · 5 kitchens')}
  render();
@@ -578,9 +578,9 @@ function doCut(){
  if(S.locked)return;ensureSigned();if(!S.mine)autoJoin();
  S.locked=true;S.clock=Math.max(S.clock,cutoff);
  log('hp','hillpool.lock_run','{ run: "20:30" }',`${S.joined} carts · ${S.joined>=12?'run goes':'below 12, fallback offered'}`);
- log('mcp','create_address','{ label: "HillPool drop · Hostel C", lat: 25.6, lng: 91.9 }','addr_drop_C');
- log('mcp','place_food_order',`×${S.joined} { addressId: "addr_drop_C", payment: "per student" }`,`${S.joined} orders placed · yours SW-48213-07`);
- log('mcp','get_food_orders','{ since: "19:45" }',`${S.joined} confirmed · no retries needed`);
+ log('mcp','create_address','{ addressTag: "HillPool drop · Hostel C", addressCategory: "OTHER", city: "Shillong", postalCode: "793018", … }','addr_drop_C');
+ log('mcp','place_food_order',`×${S.joined} { addressId: "addr_drop_C", paymentMethod: "SwiggyPay" }`,`${S.joined} orders placed · yours SW-48213-07`);
+ log('mcp','get_food_orders','{ addressId: "addr_drop_C", activeOnly: true }',`${S.joined} active orders · no retries needed`);
 }
 function join(){
  if(S.locked){toast('The 8:30 pm run is locked. It was tonight\'s last dinner run.');return}
@@ -597,14 +597,14 @@ document.addEventListener('click',e=>{
  const d=t.dataset;
  if(d.go)go(d.go);
  else if(d.rest){S.rest=d.rest;S.cart={};lastScr=null;S.scr='x';go('menu')}
- else if(d.q!=null){const i=+d.q;S.cart[i]=Math.max(0,(S.cart[i]||0)+ +d.d);const r=RESTS.find(x=>x.id==S.rest);log('mcp','update_food_cart',`{ restaurantId: "${r.id}", item: "${r.menu[i].n}", qty: ${S.cart[i]} }`,`cart ${cnt()} items · ₹${sub()}`);render()}
+ else if(d.q!=null){const i=+d.q;S.cart[i]=Math.max(0,(S.cart[i]||0)+ +d.d);const r=RESTS.find(x=>x.id==S.rest);log('mcp','update_food_cart',`{ restaurantId: "${r.id}", addressId: "addr_hostelC", cartItems: [{ menu_item_id: "${r.id}-${i}" … }] }`,`cart ${cnt()} items · ₹${sub()}`);render()}
  else if(d.mode){S.mode=d.mode;render()}
  else if(d.run){S.run=+d.run;render()}
- else if(d.thin){S.thin=false;const m={move:['hillpool.move_run','{ from: "14:30", to: "15:30" }','moved · cart kept'],now:['place_food_order','{ mode: "now" }','placed on demand · ~₹93 fees'],cancel:['flush_food_cart','{}','cart cleared · ₹50 refunded']}[d.thin];log(d.thin=='move'?'hp':'mcp',...m);toast(d.thin=='move'?'Moved to the 3:30 pm merged run.':d.thin=='now'?'Ordered now. Arrives in about 45 min.':'Cancelled. ₹50 refunded.');render()}
+ else if(d.thin){S.thin=false;const m={move:['hillpool.move_run','{ from: "14:30", to: "15:30" }','moved · cart kept'],now:['place_food_order','{ addressId: "addr_hostelC" }','placed on demand · ~₹93 fees'],cancel:['flush_food_cart','{}','cart cleared · ₹50 refunded']}[d.thin];log(d.thin=='move'?'hp':'mcp',...m);toast(d.thin=='move'?'Moved to the 3:30 pm merged run.':d.thin=='now'?'Ordered now. Arrives in about 45 min.':'Cancelled. ₹50 refunded.');render()}
  else if(d.act){
   const a=d.act;
   if(a=='signin'){ensureSigned();render()}
-  if(a=='pay'){if(S.mode=='now'){log('mcp','place_food_order','{ mode: "now", addressId: "addr_hostelC" }','(demo stops here: real order not placed)');toast('In the demo we stay with HillPool.');S.mode='pool';render();return}autoJoin();S.scr='x';go('pool')}
+  if(a=='pay'){if(S.mode=='now'){log('mcp','place_food_order','{ addressId: "addr_hostelC" }','(demo stops here: no order placed)');toast('In the demo we stay with HillPool.');S.mode='pool';render();return}autoJoin();S.scr='x';go('pool')}
   if(a=='invite'){log('hp','hillpool.invite_link','{ run: "20:30", wing: "C-2" }','hillpool.link/830-C2');try{navigator.clipboard.writeText('Join tonight\'s 8:30 pm HillPool run: hillpool.link/830-C2').catch(()=>{})}catch(_){}toast('Invite link copied. Share it with your wing.')}
   if(a=='cut')go('cutoff');
   if(a=='trk'){S.trk=Math.min(6,S.trk+1);S.clock=TRKT[S.trk];log('mcp','track_food_order','{ orderId: "SW-48213-07" }',TRKS[S.trk]);if(S.trk==5)log('hp','hillpool.gate_pass','{ run: "20:30", riders: 2 }','gate entry logged 8:24 pm');if(S.trk==6)log('hp','hillpool.shelf_scan','{ block: "Hostel C", bags: '+S.joined+' }','shelved · OTP alerts sent');render()}

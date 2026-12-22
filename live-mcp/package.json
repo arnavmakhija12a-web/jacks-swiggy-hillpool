@@ -1,0 +1,10 @@
+{
+  "name": "hillpool-live-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Runs the HillPool prototype on localhost with real read-only calls to Swiggy's Food MCP server.",
+  "scripts": { "start": "node server.mjs" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "@modelcontextprotocol/sdk": "1.29.0" }
+}
