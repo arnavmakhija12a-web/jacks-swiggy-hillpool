@@ -18,4 +18,4 @@ Smoke test: fetch llms.txt and say how many tools the Food server exposes. The a
 ## This repo
 - `hillpool-swiggy-style.html` (and the `index.html` copy) is the page linked from the submitted deck on GitHub Pages. Its Swiggy MCP responses are simulated, and the page says so.
 - `live-mcp/` runs the same page on localhost with real, read-only Swiggy Food MCP calls (get_addresses, search_restaurants, get_restaurant_menu). It never calls cart or order tools.
-- The tag `submitted-2026-12-22` marks the page as it was when the entry was submitted.
+- Commit `02bf8f0` is the page as it was when the entry was submitted on 22 Dec 2026.
